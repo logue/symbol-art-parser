@@ -3,7 +3,7 @@
 This project uses Rstack CLI as its JS toolchain. For CLI and configuration
 details, follow `.agents/rstack-cli-docs/SKILL.md`.
 
-**Last updated**: 2026-12-09
+**Last updated**: 2026-12-13
 
 ## Setup
 
@@ -25,6 +25,19 @@ details, follow `.agents/rstack-cli-docs/SKILL.md`.
 
 All tools, including Rslint and Prettier, are configured in `rstack.config.ts`
 through `define.*`. The demo is embedded on the documentation site's Playground page.
+
+## Package Contract
+
+- Pure ESM (`"type": "module"`), Node.js 22+, modern browsers and bundlers. Only
+  standard APIs (`ArrayBuffer`, `DataView`, `TextDecoder`); no DOM or `node:` imports in `src/`.
+- Public API is `package.json#exports` only: `.` (ESM + types), `./umd` (`<script>` only)
+  and `./package.json`. Everything else in `dist/` is internal.
+- `src/index.ts` exports `SymbolArt` (named and default), `Sound`, and the types
+  `SymbolArtData`, `Layer` and `Position`. Changing or removing any of these is breaking.
+- `sideEffects: false`: importing the package must not run code with side effects.
+- Declarations use `isolatedDeclarations`: annotate the types of exported members.
+- Before release: `pnpm run lint`, `pnpm run test`, `pnpm run build`, then
+  `npx publint` and `npx @arethetypeswrong/cli --pack .`.
 
 ## Commands
 

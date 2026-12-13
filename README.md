@@ -27,24 +27,42 @@ pnpm add symbol-art-parser
 ## Usage
 
 ```ts
-import SymbolArt from 'symbol-art-parser';
+import { SymbolArt, Sound, type SymbolArtData } from 'symbol-art-parser';
 
 const sar = new SymbolArt();
 
-const reader = new FileReader();
-reader.onload = () => {
-  sar.data = reader.result as ArrayBuffer;
-};
-reader.readAsArrayBuffer('[*.sar file]');
+// Read a *.sar file (e.g. a `File` from `<input type="file">`).
+sar.data = await file.arrayBuffer();
 
-const json = sar.json;
+// *.sar -> JSON
+const json: SymbolArtData = sar.json;
+console.log(json.name, json.layers.length, json.sound === Sound.Joy);
+
+// JSON -> *.sar (written uncompressed)
 sar.json = json;
-const data = sar.data;
+const data: ArrayBufferLike = sar.data;
 ```
+
+The default export (`import SymbolArt from 'symbol-art-parser'`) is kept for backward compatibility.
+
+### Browser `<script>` (UMD)
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/symbol-art-parser/dist/index.umd.js"></script>
+<script>
+  const sar = new SymbolArt.SymbolArt();
+</script>
+```
+
+## Supported environments
+
+- Pure ESM package. Node.js 22 or later (CommonJS projects can load it with `require()` on Node.js 22.12+ or with `import()`).
+- Modern browsers and bundlers. Only standard APIs are used (`ArrayBuffer`, `DataView`, `TextDecoder`); no DOM or Node.js built-ins are required.
+- The UMD build (`dist/index.umd.js`) is for `<script>` tags only.
 
 ## Data model
 
-The library exposes the following JSON structures:
+The following types are exported from the package (`SymbolArtData`, `Layer`, `Position`, `Sound`):
 
 - [src/types/SymbolArtData.ts](src/types/SymbolArtData.ts)
 - [src/types/Layer.ts](src/types/Layer.ts)
@@ -64,7 +82,10 @@ The project uses:
 - Rslib for the library build
 - Rsbuild for the demo site
 - Rstest for tests
-- Biome and Rslint for linting
+- Rspress for the documentation site
+- Rslint and Prettier for linting and formatting
+
+All tools are configured in `rstack.config.ts` and run through the Rstack CLI (`rs`).
 
 ## Reference
 

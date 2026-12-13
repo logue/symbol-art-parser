@@ -17,8 +17,18 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:logue/symbol-art-parser.git"
+    "url": "git+https://github.com/logue/symbol-art-parser.git"
   },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/logue"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/logue"
+    }
+  ],
   "license": "MIT",
   "author": {
     "name": "Logue",
@@ -33,15 +43,13 @@
       "import": "./dist/index.es.js",
       "default": "./dist/index.es.js"
     },
-    "./umd": {
-      "import": "./dist/index.umd.js",
-      "default": "./dist/index.umd.js"
-    },
+    "./umd": "./dist/index.umd.js",
     "./package.json": "./package.json"
   },
   "files": [
     "dist/**/*",
     "README.md",
+    "AGENTS.md",
     "LICENSE"
   ],
   "scripts": {

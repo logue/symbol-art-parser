@@ -27,24 +27,42 @@ pnpm add symbol-art-parser
 ## 使い方
 
 ```ts
-import SymbolArt from 'symbol-art-parser';
+import { SymbolArt, Sound, type SymbolArtData } from 'symbol-art-parser';
 
 const sar = new SymbolArt();
 
-const reader = new FileReader();
-reader.onload = () => {
-  sar.data = reader.result as ArrayBuffer;
-};
-reader.readAsArrayBuffer('[*.sar file]');
+// *.sar ファイルを読み込む（例: `<input type="file">` から得た `File`）
+sar.data = await file.arrayBuffer();
 
-const json = sar.json;
+// *.sar → JSON
+const json: SymbolArtData = sar.json;
+console.log(json.name, json.layers.length, json.sound === Sound.Joy);
+
+// JSON → *.sar（非圧縮で書き出し）
 sar.json = json;
-const data = sar.data;
+const data: ArrayBufferLike = sar.data;
 ```
+
+後方互換のため、default export（`import SymbolArt from 'symbol-art-parser'`）も引き続き利用できます。
+
+### ブラウザの `<script>`（UMD）
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/symbol-art-parser/dist/index.umd.js"></script>
+<script>
+  const sar = new SymbolArt.SymbolArt();
+</script>
+```
+
+## 対応環境
+
+- Pure ESM パッケージです。Node.js 22 以降に対応します（CommonJS からは Node.js 22.12 以降の `require()`、または `import()` で読み込めます）。
+- モダンブラウザおよびバンドラーに対応します。標準 API（`ArrayBuffer`、`DataView`、`TextDecoder`）のみを使用し、DOM や Node.js 組み込みモジュールには依存しません。
+- UMD ビルド（`dist/index.umd.js`）は `<script>` タグでの利用専用です。
 
 ## データモデル
 
-本ライブラリが公開する JSON 構造は以下の通りです。
+以下の型をパッケージから import できます（`SymbolArtData`、`Layer`、`Position`、`Sound`）。
 
 - [src/types/SymbolArtData.ts](src/types/SymbolArtData.ts)
 - [src/types/Layer.ts](src/types/Layer.ts)
@@ -64,7 +82,10 @@ pnpm run lint
 - Rslib（ライブラリのビルド）
 - Rsbuild（デモサイトのビルド）
 - Rstest（テスト）
-- Biome と Rslint（リンティング）
+- Rspress（ドキュメントサイト）
+- Rslint と Prettier（リンティングとフォーマット）
+
+すべてのツールは `rstack.config.ts` で設定し、Rstack CLI（`rs`）から実行します。
 
 ## 参考
 
