@@ -1,0 +1,17 @@
+[
+  {
+    "type": "dir-section-header",
+    "name": "start",
+    "label": "はじめに"
+  },
+  {
+    "type": "dir-section-header",
+    "name": "usage",
+    "label": "使い方"
+  },
+  {
+    "type": "dir-section-header",
+    "name": "advanced",
+    "label": "詳細"
+  }
+]

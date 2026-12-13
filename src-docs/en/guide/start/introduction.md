@@ -1,19 +1,26 @@
 ---
-description: Introduction to Rspress features, including build performance, AI-native output, MDX, and extensibility.
+title: Introduction
+description: What Symbol Art Parser does, what it does not do, and how a *.sar file maps to JSON.
 ---
 
 # Introduction
 
-Rspress is a static site generator based on [Rsbuild](https://rsbuild.rs/), rendered with the React framework. It comes with a default documentation theme, and you can quickly build a documentation site with Rspress.
+Symbol Art Parser is a TypeScript library for reading and writing Symbol Art files (`*.sar`) from Phantasy Star Online 2: New Genesis (PSO2: NGS).
 
-## Why Rspress
+A `*.sar` file is encrypted and may be compressed. This library hides those details behind a single class, `SymbolArt`, so you only work with an `ArrayBuffer` on one side and a plain JSON object on the other.
 
-- **Build Performance**. The core compilation module is based on the Rust front-end toolchain, providing millisecond-level startup and a more ultimate development experience.
-- **AI-native**. Technical documentation not only serves human readers but can also be better understood and utilized by AI through SSG-MD.
-- **MDX Support**. MDX is a powerful way to write content, allowing you to use React components in Markdown.
-- **Basic Capabilities**. Including full-text search, internationalization, multi-version support, component library documentation, etc.
-- **Extensibility**. Provides a built-in plugin system, supports extending Rspress through plugin API.
+## Features
 
-## Try Rspress
+- **Read**: Decrypt and decompress a `*.sar` file and get its author ID, name, size, sound effect and layers as JSON.
+- **Write**: Build a valid `*.sar` file from JSON, for example after editing layers or the name.
+- **Portable**: Pure ESM that only uses standard APIs (`ArrayBuffer`, `DataView`, `TextDecoder`). It runs in modern browsers, bundlers and Node.js 22 or later.
+- **Typed**: The `SymbolArtData`, `Layer` and `Position` types and the `Sound` constants are exported, and a JSON Schema (`schema.json`) is included in the repository.
 
-Go to [Getting Started](/guide/start/getting-started) to learn how to use Rspress to build a documentation site.
+## Scope
+
+This library only parses and serializes `*.sar` files. It does not render Symbol Arts and does not ship symbol images or sound files. To draw a Symbol Art, combine the layer data with your own rendering code; the [Playground](../../playground.mdx) is one example.
+
+## Next steps
+
+- [Getting Started](./getting-started.md): Install the package and convert your first file.
+- [API Reference](../../api/index.md): Every exported class, constant and type.

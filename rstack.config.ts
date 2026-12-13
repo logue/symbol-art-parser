@@ -238,8 +238,15 @@ define.doc({
     {
       lang: 'en',
       label: 'English',
-      title: 'My Site',
-      description: 'My site description'
+      title: 'Symbol Art Parser',
+      description: 'Parse and serialize PSO2: NGS Symbol Art files (*.sar) in TypeScript.'
+    },
+    {
+      lang: 'ja',
+      label: '日本語',
+      title: 'Symbol Art Parser',
+      description:
+        'PSO2: NGSのシンボルアートファイル（*.sar）を解析・書き出しするTypeScriptライブラリ。'
     }
   ],
   // generate llms.txt

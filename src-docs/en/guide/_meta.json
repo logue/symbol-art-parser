@@ -6,7 +6,12 @@
   },
   {
     "type": "dir-section-header",
-    "name": "use-mdx",
-    "label": "Markdown & MDX"
+    "name": "usage",
+    "label": "Usage"
+  },
+  {
+    "type": "dir-section-header",
+    "name": "advanced",
+    "label": "Advanced"
   }
 ]

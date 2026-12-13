@@ -1,44 +1,37 @@
 ---
-description: Rspress starter homepage with guide, MDX, search, AI, SSG, and theme customization links.
+title: Symbol Art Parser
+description: TypeScript library that parses PSO2 NGS Symbol Art files (*.sar) into JSON and serializes JSON back into *.sar files.
 pageType: home
 
 hero:
-  name: My Site
-  text: A cool website!
-  tagline: This is the tagline
+  name: Symbol Art Parser
+  text: Read and write PSO2 NGS Symbol Art files
+  tagline: Convert *.sar files to JSON and back, in the browser or in Node.js.
   actions:
     - theme: brand
-      text: Quick Start
-      link: /guide/start/introduction
+      text: Get Started
+      link: /guide/start/getting-started
+    - theme: alt
+      text: Playground
+      link: /playground
     - theme: alt
       text: GitHub
-      link: https://github.com/web-infra-dev/rspress
-  image:
-    src: /rspress-icon.png
-    alt: Logo
+      link: https://github.com/logue/symbol-art-parser
 features:
-  - title: Blazing fast build speed
-    details: The core compilation module is based on the Rust front-end toolchain, providing a more ultimate development experience.
-    icon: 🏃🏻‍♀️
-    link: /guide/start/introduction
-  - title: Support for MDX content writing
-    details: MDX is a powerful way to write content, allowing you to use React components in Markdown.
-    icon: 📦
-    link: /guide/use-mdx/components
-  - title: Built-in full-text search
-    details: Automatically generates a full-text search index for you during construction, providing out-of-the-box full-text search capabilities.
+  - title: Two-way conversion
+    details: Decrypt and decompress a *.sar file into plain JSON, edit it, and write it back as a valid *.sar file.
+    icon: 🔄
+    link: /guide/usage/reading-files
+  - title: Runs anywhere
+    details: Pure ESM with no DOM or Node.js dependencies. Only ArrayBuffer, DataView and TextDecoder are used.
+    icon: 🌐
+    link: /guide/start/getting-started
+  - title: Typed data model
+    details: SymbolArtData, Layer and Position types plus a JSON Schema describe every field of a Symbol Art.
+    icon: 🧩
+    link: /api/types
+  - title: Try it in the browser
+    details: Drop a *.sar file into the Playground to inspect its layers, colors and sound effect.
     icon: 🎨
-    link: https://rspress.rs/guide/advanced/custom-search
-  - title: AI-friendly
-    details: Generate llms.txt and Markdown files compliant with the llms.txt specification through SSG-MD, making it easier for large language models to understand and use your documentation.
-    icon: 🤖
-    link: https://rspress.rs/guide/basic/ssg-md
-  - title: Static site generation
-    details: In production, it automatically builds into static HTML files, which can be easily deployed anywhere.
-    icon: 🌈
-    link: https://rspress.rs/guide/basic/ssg
-  - title: Providing multiple custom capabilities
-    details: Through its extension mechanism, you can easily extend theme UI and build process.
-    icon: 🔥
-    link: https://rspress.rs/guide/basic/custom-theme
+    link: /playground
 ---

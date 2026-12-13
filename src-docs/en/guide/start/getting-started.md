@@ -1,53 +1,64 @@
 ---
-description: Set up an Rspress project, run local development, build production output, and choose next docs topics.
+title: Getting Started
+description: Install symbol-art-parser, convert a *.sar file to JSON and back, and check the supported environments.
 ---
 
-# Getting started
+# Getting Started
 
-## Project structure
+## Installation
 
-- `src-docs/` — The documentation source directory, configured via `root` in `rstack.config.ts`.
-- `src-docs/_nav.json` — The navigation bar configuration.
-- `src-docs/guide/_meta.json` — The sidebar configuration for the guide section.
-- `src-docs/public/` — Static assets directory.
-- `theme/` — Optional custom theme directory, generated when you choose the custom theme scaffold.
-- `rstack.config.ts` — The Rspress configuration file.
-
-## Development
-
-Start the local development server:
+Install the package with your package manager:
 
 ```bash
-pnpm run dev:docs
+pnpm add symbol-art-parser
+```
+
+## Basic usage
+
+Create a `SymbolArt` instance, give it the contents of a `*.sar` file through `data`, and read the result through `json`:
+
+```ts
+import { SymbolArt, Sound, type SymbolArtData } from 'symbol-art-parser';
+
+const sar = new SymbolArt();
+
+// Read a *.sar file (e.g. a `File` from `<input type="file">`).
+sar.data = await file.arrayBuffer();
+
+// *.sar -> JSON
+const json: SymbolArtData = sar.json;
+console.log(json.name, json.layers.length, json.sound === Sound.Joy);
+
+// JSON -> *.sar (written uncompressed)
+sar.json = json;
+const data: ArrayBufferLike = sar.data;
 ```
 
 :::tip
-
-You can specify the port number or host with `--port` or `--host`, such as `pnpm run dev:docs -- --port 8080 --host 0.0.0.0`.
-
+The default export (`import SymbolArt from 'symbol-art-parser'`) is kept for backward compatibility. New code should use the named export.
 :::
 
-## Production build
+## Using a script tag
 
-Build the site for production:
+For pages without a bundler, load the UMD build from a CDN. The library is exposed as the global `SymbolArt`, and the class is available as `SymbolArt.SymbolArt`:
 
-```bash
-pnpm run build:docs
+```html
+<script src="https://cdn.jsdelivr.net/npm/symbol-art-parser/dist/index.umd.js"></script>
+<script>
+  const sar = new SymbolArt.SymbolArt();
+</script>
 ```
 
-The generated site is written to `docs/`, as configured in `rstack.config.ts`.
+## Supported environments
 
-## Preview
-
-Preview the production build locally:
-
-```bash
-pnpm run preview:docs
-```
+| Environment    | Support                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Node.js        | 22 or later. CommonJS projects can use `require()` on Node.js 22.12 or later, or `import()`. |
+| Browsers       | Modern browsers. No DOM API is required.                                                     |
+| Bundlers       | Any bundler that supports ES modules and `package.json#exports`.                             |
+| `<script>` tag | The UMD build (`dist/index.umd.js`) only.                                                    |
 
 ## Next steps
 
-- Learn how to use [MDX & React Components](/guide/use-mdx/components) in your docs.
-- Learn about [Code Blocks](/guide/use-mdx/code-blocks/) syntax highlighting and line highlighting.
-- Learn about [Custom Containers](/guide/use-mdx/container) for tips, warnings, and more.
-- Explore the full [Rspress documentation](https://rspress.rs/) for advanced features.
+- [Reading files](../usage/reading-files.md): Load `*.sar` files in the browser or in Node.js.
+- [Writing files](../usage/writing-files.md): Edit the JSON and save it as a `*.sar` file.
