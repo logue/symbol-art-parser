@@ -6,7 +6,6 @@ lockfile:
 minimumReleaseAge: 0
 
 allowBuilds:
-  unrs-resolver: true
   # Carbon / IBM Plex postinstall scripts only send telemetry.
   '@carbon/colors': false
   '@carbon/feature-flags': false
