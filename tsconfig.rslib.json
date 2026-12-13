@@ -6,6 +6,8 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "isolatedDeclarations": true,
     /* modules */
     "module": "esnext",
     "moduleResolution": "bundler",

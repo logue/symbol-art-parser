@@ -9,11 +9,11 @@ import { Meta } from '@/types/Meta';
 import { Sound } from '@/types/Sound';
 
 /** SymbolArt Class */
-export default class SymbolArt {
+export class SymbolArt {
   /** Get Version */
-  public static readonly version = Meta.version;
+  public static readonly version: string = Meta.version;
   /** Get Build Date */
-  public static readonly build = Meta.date;
+  public static readonly build: string = Meta.date;
 
   /** Sar file Magic number */
   private static readonly FILE_MAGIC_NUMBER: number[] = Array.from('sar').map(c => c.charCodeAt(0));
@@ -173,3 +173,10 @@ export default class SymbolArt {
     return temporary.buffer;
   }
 }
+
+export default SymbolArt;
+
+export { Sound } from '@/types/Sound';
+export type { Layer } from '@/types/Layer';
+export type { Position } from '@/types/Position';
+export type { SymbolArtData } from '@/types/SymbolArtData';

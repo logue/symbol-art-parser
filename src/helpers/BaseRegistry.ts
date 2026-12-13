@@ -1,7 +1,8 @@
 import type Cursor from './Cursor';
 import type { Registry } from '@/types/Registry';
 
-export default {
+/** Readers for the primitive schema types. */
+const BaseRegistry: Registry = {
   u8: (cursor: Cursor) => cursor.readUint8(),
   u16: (cursor: Cursor) => cursor.readUint16(false),
   u32: (cursor: Cursor) => cursor.readUint32(false),
@@ -16,4 +17,6 @@ export default {
   f64: (cursor: Cursor) => cursor.readFloat64(false),
   f32le: (cursor: Cursor) => cursor.readFloat32(true),
   f64le: (cursor: Cursor) => cursor.readFloat64(true)
-} satisfies Partial<Registry>;
+};
+
+export default BaseRegistry;

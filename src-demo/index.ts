@@ -2,13 +2,14 @@ import '@carbon/web-components/es/components/ui-shell/index.js';
 import '@carbon/web-components/es/components/toggle/index.js';
 import '@carbon/web-components/es/components/file-uploader/index.js';
 import '@carbon/web-components/es/components/notification/index.js';
+import '@carbon/web-components/es/components/data-table/index.js';
 
 import './index.scss';
 
 import type { Layer } from '@/types/Layer';
 import type { SymbolArtData } from '@/types/SymbolArtData';
 
-import SymbolArt from '@/index';
+import { SymbolArt } from '@/index';
 import { Sound } from '@/types/Sound';
 
 /** Size of the symbol thumbnails in the layer table. */

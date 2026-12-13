@@ -12,7 +12,7 @@ import type { Registry } from '@/types/Registry';
  * @see https://github.com/HybridEidolon/saredit
  */
 export default abstract class AbstractParser {
-  protected readonly decoder = new TextDecoder('utf-16le');
+  protected readonly decoder: TextDecoder = new TextDecoder('utf-16le');
 
   /**
    * Get parsed struct

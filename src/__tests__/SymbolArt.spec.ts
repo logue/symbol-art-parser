@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'rstack/test';
 
-import SymbolArt from '../index';
+import { SymbolArt } from '../index';
 import { Sound } from '../types/Sound';
 
 import type { SymbolArtData } from '../types/SymbolArtData';
