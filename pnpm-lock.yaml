@@ -201,6 +201,10 @@ snapshots:
 					"specifier": "^0.1.0",
 					"version": "0.1.0",
 				},
+				"@carbon/icons": {
+					"specifier": "^11.93.0",
+					"version": "11.93.0",
+				},
 				"@carbon/styles": {
 					"specifier": "^1.121.0",
 					"version": "1.121.0",

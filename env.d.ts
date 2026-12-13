@@ -9,6 +9,23 @@ interface ImportMetaEnv {
   /** Static Site Generation to Markdown */
   readonly SSG_MD: boolean;
 }
+/** `@carbon/icons` ES modules ship no declarations; each exports an icon descriptor. */
+declare module '@carbon/icons/es/*' {
+  type CarbonIconElement = {
+    elem: string;
+    attrs: Record<string, string | number>;
+    content?: (CarbonIconElement | string)[];
+  };
+  const icon: {
+    elem: string;
+    attrs: Record<string, string | number>;
+    content: CarbonIconElement[];
+    name: string;
+    size: number;
+  };
+  export default icon;
+}
+
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

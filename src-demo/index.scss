@@ -1,6 +1,16 @@
-@use '@carbon/styles' with (
+/*
+  Page styles for the demo (Playground).
+
+  Carbon Web Components ship their own styles inside Shadow DOM, so do NOT
+  `@use '@carbon/styles'` (it emits the CSS of every component, ~1.3 MB).
+  The page only needs: config, type, fonts, reset, theme tokens, the CSS Grid
+  and the UI shell content offset.
+*/
+@use '@carbon/styles/scss/config' with (
   $use-per-family-plex: true,
-  $use-akamai-cdn: true,
+  $use-akamai-cdn: true
+);
+@use '@carbon/styles/scss/type' with (
   $font-families: (
     sans: (
       'IBM Plex Sans',
@@ -13,18 +23,20 @@
     )
   )
 );
-@use '@carbon/styles/scss/spacing' as *;
-@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/fonts' with (
+  $fonts: (
+    IBM-Plex-Mono: true,
+    IBM-Plex-Serif: false
+  )
+);
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/grid';
+@use '@carbon/styles/scss/components/ui-shell/content';
 @use '@carbon/styles/scss/theme' as carbon-theme;
 @use '@carbon/styles/scss/themes' as carbon-themes;
 
-// Include type reset
-@include type.reset();
-// Include default type styles, targets h1, h2, h3, etc
-@include type.default-type();
-// Include utility classes for type-related properties
-@include type.type-classes();
-
+// ---- Theme ------------------------------------------------------------------
+// Theme tokens as `--cds-*` custom properties; switched with `data-carbon-theme`.
 :root {
   @include carbon-theme.theme(carbon-themes.$white);
 }
@@ -34,198 +46,134 @@
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: var(--cds-font-family-sans);
-  font-size: var(--cds-body-01-font-size);
-  line-height: var(--cds-body-01-line-height);
+  min-block-size: 100vh;
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
 }
 
-.app-header {
-  flex: 0;
-  border-bottom: 1px solid var(--cds-border-subtle-01);
-  background-color: var(--cds-layer-01);
+// ---- Header -----------------------------------------------------------------
+// Header actions use `$icon-secondary` / `$icon-primary` (hover). The slotted
+// `<cds-icon>` draws with `fill="currentColor"` inside its own shadow root, so
+// Carbon's `.cds--header__action svg` rule cannot reach it: set `color` instead.
+cds-header-global-action {
+  > cds-icon {
+    color: var(--cds-icon-secondary);
+  }
 
-  .cds--row {
-    align-items: center;
+  &:hover > cds-icon {
+    color: var(--cds-icon-primary);
   }
 }
 
-.app-header__content {
-  padding-block: $spacing-05;
-
-  p {
-    @include type.type-style('body-01');
-  }
-}
-
-.app-header__title {
-  @include type.type-style('heading-03');
-}
-
-.app-header__actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-block: $spacing-05;
+// ---- Layout -----------------------------------------------------------------
+// Grid column classes set `display`, which would override the UA `[hidden]` rule.
+[hidden] {
+  display: none !important;
 }
 
 .app-main {
   flex: 1;
-  width: 100%;
-  max-width: 82rem;
-  margin-inline: auto;
-  box-sizing: border-box;
-  // `cds-header` is fixed-positioned (48px high).
-  padding: calc(var(--cds-spacing-09) + var(--cds-spacing-07)) var(--cds-spacing-05)
-    var(--cds-spacing-07);
+  // Carbon offsets `.cds--header ~ .cds--content`, but the Web Components
+  // header is `<cds-header>` (no `.cds--header` class): offset it here (48px).
+  margin-block-start: var(--cds-spacing-09);
 }
 
-.app-grid {
-  row-gap: var(--cds-spacing-05);
-}
-
-.app-section + .app-section {
-  margin-block-start: var(--cds-spacing-07);
-}
-
-cds-callout-notification {
-  &:empty {
-    display: none;
-  }
-
-  &--error {
-    color: var(--cds-text-error);
-  }
-}
-
-// ---- Panels -------------------------------------------------------------------
-.panel {
-  margin-bottom: var(--cds-spacing-07);
-  padding: var(--cds-spacing-05);
-  border: 1px solid var(--cds-border-subtle-01);
-  background: var(--cds-layer-01);
-
-  &[hidden] {
-    display: none;
-  }
+.intro {
+  margin-block-end: var(--cds-spacing-07);
 
   &__title {
-    margin: 0 0 var(--cds-spacing-05);
-    font-size: var(--cds-heading-03-font-size);
-    font-weight: var(--cds-heading-03-font-weight);
-    line-height: var(--cds-heading-03-line-height);
+    @include type.type-style('heading-04');
+
+    margin-block-end: var(--cds-spacing-03);
+  }
+
+  &__lead {
+    @include type.type-style('body-02');
+
+    color: var(--cds-text-secondary);
   }
 }
 
-// ---- Tables ---------------------------------------------------------------------
-cds-table + cds-table {
-  display: block;
+.results {
   margin-block-start: var(--cds-spacing-07);
 }
 
-#properties cds-table-cell:first-child {
-  width: 12rem;
-  color: var(--cds-text-secondary);
+// Contained tabs: the selected tab uses `$layer-01`, so the panel continues it.
+.tab-panel {
+  padding: var(--cds-spacing-05);
+  background-color: var(--cds-layer-01);
 }
 
+// ---- Layers table -----------------------------------------------------------
 .symbol-thumb {
   display: block;
+  // Matches the canvas size (SYMBOL_ICON_SIZE in index.ts).
+  inline-size: 64px;
+  block-size: 64px;
   margin-block: var(--cds-spacing-02);
-  width: 64px;
-  height: 64px;
   border: 1px solid var(--cds-border-subtle-01);
   // Checkerboard so that transparent symbols remain visible.
   background: repeating-conic-gradient(var(--cds-layer-02) 0% 25%, var(--cds-layer-01) 0% 50%) 50% /
-    16px 16px;
+    var(--cds-spacing-05) var(--cds-spacing-05);
 }
 
 .color-swatch {
   display: inline-block;
-  width: 1rem;
-  height: 1rem;
+  inline-size: var(--cds-spacing-05);
+  block-size: var(--cds-spacing-05);
   border: 1px solid var(--cds-border-strong-01);
   vertical-align: middle;
 }
 
-.position,
-.code-block,
-.color-swatch + * {
-  font-family: var(--cds-code-01-font-family, 'IBM Plex Mono', monospace);
-}
-
 .position {
+  @include type.type-style('code-01');
+
   white-space: pre;
-  font-size: var(--cds-code-01-font-size);
 }
 
+// ---- JSON -------------------------------------------------------------------
 // `<code-mirror>` is inline by default; make it a scrollable block.
 .code-block {
+  @include type.type-style('code-02');
+
   display: block;
-  max-height: 32rem;
+  max-block-size: 32rem;
   overflow: auto;
-  border: 1px solid var(--cds-border-subtle-01);
-  font-size: var(--cds-code-02-font-size);
 }
 
 // ---- Footer -----------------------------------------------------------------
 .app-footer {
+  @include type.type-style('label-01');
+
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
   gap: var(--cds-spacing-05);
-  min-height: var(--cds-spacing-09);
-  padding: var(--cds-spacing-04) var(--cds-spacing-05);
-  background-color: var(--cds-layer-01);
-  border-top: 1px solid var(--cds-border-subtle-01);
+  padding: var(--cds-spacing-05) var(--cds-spacing-07);
+  border-block-start: 1px solid var(--cds-border-subtle-01);
   color: var(--cds-text-secondary);
-  font-size: var(--cds-label-01-font-size);
-  font-weight: var(--cds-label-01-font-weight);
-  line-height: var(--cds-label-01-line-height);
-  letter-spacing: var(--cds-label-01-letter-spacing);
 
-  p {
-    margin: 0;
+  a {
+    color: var(--cds-link-primary);
   }
-}
-
-// ---- Header -----------------------------------------------------------------
-// Light-DOM wrapper for the header's global actions.
-.cds--header__global {
-  display: flex;
-  flex: 1 1 0%;
-  justify-content: flex-end;
-  block-size: 100%;
-}
-
-cds-header-global-action svg {
-  fill: var(--cds-icon-primary);
-}
-
-.header-theme-toggle {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding-inline: var(--cds-spacing-05);
 }
 
 // ---- Embedded (iframe in the documentation site) ----------------------------
 :root[data-embedded] {
   body {
-    min-height: 0;
+    min-block-size: 0;
   }
 
   .app-header,
   .app-footer,
-  .intro,
-  .header-theme-toggle {
+  .intro {
     display: none;
   }
 
   .app-main {
-    max-width: none;
+    margin-block-start: 0;
     padding: 0;
   }
 }

@@ -1,18 +1,27 @@
 import '@carbon/web-components/es/components/ui-shell/index.js';
-import '@carbon/web-components/es/components/toggle/index.js';
+import '@carbon/web-components/es/components/skip-to-content/index.js';
 import '@carbon/web-components/es/components/file-uploader/index.js';
-import '@carbon/web-components/es/components/notification/index.js';
+import '@carbon/web-components/es/components/tabs/index.js';
+import '@carbon/web-components/es/components/structured-list/index.js';
 import '@carbon/web-components/es/components/data-table/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
+import '@carbon/web-components/es/components/icon/index.js';
+
 import 'vue-codemirror6/wc-auto';
 
 import './index.scss';
 
 import { carbonVariables } from '@c60/codemirror-theme';
+import jsonIcon from '@carbon/icons/es/JSON/16.js';
+import asleepIcon from '@carbon/icons/es/asleep/20.js';
+import dataVisIcon from '@carbon/icons/es/data-vis--2/16.js';
+import layersIcon from '@carbon/icons/es/layers/16.js';
+import lightIcon from '@carbon/icons/es/light/20.js';
 import { json as jsonLanguage } from '@codemirror/lang-json';
 
 import type { Layer } from '@/types/Layer';
 import type { SymbolArtData } from '@/types/SymbolArtData';
+import type CDSIcon from '@carbon/web-components/es/components/icon/icon.js';
 
 import { SymbolArt } from '@/index';
 import { Sound } from '@/types/Sound';
@@ -33,39 +42,82 @@ function $(selector: string): HTMLElement {
   return element;
 }
 
+// ---- Icons ------------------------------------------------------------------
+
+/** Icons usable as `<cds-icon data-icon="name">` (names follow `@carbon/icons`). */
+const ICONS: Partial<Record<string, CDSIcon['icon']>> = {
+  'data-vis--2': dataVisIcon,
+  JSON: jsonIcon,
+  layers: layersIcon,
+  asleep: asleepIcon,
+  light: lightIcon
+};
+
+// `icon` takes an icon descriptor object, which cannot be passed as an attribute.
+for (const element of document.querySelectorAll<CDSIcon>('cds-icon[data-icon]')) {
+  const name = element.dataset.icon ?? '';
+  const icon = ICONS[name];
+  if (icon) {
+    element.icon = icon;
+  } else {
+    console.warn(`Unknown icon: ${name}`);
+  }
+}
+
 // ---- File handling ----------------------------------------------------------
+
+/** `cds-file-uploader-item` properties used here. */
+type FileUploaderItem = HTMLElement & {
+  state: 'uploading' | 'complete' | 'edit';
+  invalid: boolean;
+  errorSubject: string;
+  errorBody: string;
+  iconDescription: string;
+};
+
+const uploader = $('#uploader');
 
 $('#sarFile').addEventListener('cds-file-uploader-button-changed', event => {
   const file = (event as CustomEvent<{ addedFiles: File[] }>).detail.addedFiles.at(0);
   if (file) void loadFile(file);
 });
 
-/** Notification kinds used by the status callout. */
-type StatusKind = 'info' | 'success' | 'error';
+// Removing the file (the item's delete button) clears the result.
+uploader.addEventListener('cds-file-uploader-item-deleted', event => {
+  (event.target as HTMLElement).remove();
+  $('#results').hidden = true;
+  notifyResize();
+});
 
-/** Show a message in the status callout. */
-function showStatus(kind: StatusKind, title: string, subtitle = ''): void {
-  const status = $('#status') as HTMLElement & { kind: string; title: string; subtitle: string };
-  status.kind = kind;
-  status.title = title;
-  status.subtitle = subtitle;
-  status.hidden = false;
+/** Show the selected file as a `cds-file-uploader-item` (only one file at a time). */
+function showFileItem(file: File): FileUploaderItem {
+  for (const old of uploader.querySelectorAll('cds-file-uploader-item')) old.remove();
+  const item = document.createElement('cds-file-uploader-item') as FileUploaderItem;
+  item.textContent = file.name;
+  item.state = 'uploading';
+  item.iconDescription = 'Parsing';
+  uploader.append(item);
+  return item;
 }
 
 /** Read and parse a *.sar file, then render it. */
 async function loadFile(file: File): Promise<void> {
-  showStatus('info', 'Loading', file.name);
+  const item = showFileItem(file);
 
   try {
     sar.data = await file.arrayBuffer();
-    const json = sar.json;
-    render(json);
-    showStatus('success', 'Loaded', file.name);
+    render(sar.json);
+    item.state = 'complete';
+    item.iconDescription = 'Parsed';
   } catch (error) {
     console.error(error);
-    $('#result').hidden = true;
-    $('#raw').hidden = true;
-    showStatus('error', 'Failed to parse', error instanceof Error ? error.message : String(error));
+    $('#results').hidden = true;
+    // Errors are shown on the item itself; `edit` state lets the user remove it.
+    item.state = 'edit';
+    item.invalid = true;
+    item.iconDescription = 'Remove file';
+    item.errorSubject = 'Not a valid Symbol Art file';
+    item.errorBody = error instanceof Error ? error.message : String(error);
   }
   notifyResize();
 }
@@ -84,6 +136,7 @@ function render(json: SymbolArtData): void {
   $('#authorId').textContent = String(json.authorId);
   $('#name').textContent = json.name;
   $('#size').textContent = `${String(json.size.width)} × ${String(json.size.height)}`;
+  $('#layerTotal').textContent = String(json.layers.length);
   $('#layerCount').textContent = `${String(json.layers.length)} layers`;
 
   const soundName = Object.entries(Sound).find(([, id]) => id === json.sound)?.[0];
@@ -104,8 +157,7 @@ function render(json: SymbolArtData): void {
   $('#layers > cds-table-body').replaceChildren(fragment);
 
   output.value = JSON.stringify(json, undefined, 2);
-  $('#result').hidden = false;
-  $('#raw').hidden = false;
+  $('#results').hidden = false;
 }
 
 /** Create a `cds-table-cell` containing the given content. */
@@ -244,14 +296,21 @@ async function drawSymbol(canvas: HTMLCanvasElement, source: string, tint?: stri
 // ---- Theme ------------------------------------------------------------------
 
 const THEME_STORAGE_KEY = 'symbol-art-parser:dark';
-const themeToggle = $('#theme-toggle') as HTMLElement & { toggled: boolean };
+const themeButton = $('#theme-toggle');
+const themeIcon = themeButton.querySelector<CDSIcon>('cds-icon');
 
-/** Switch the Carbon theme (white / g100). */
+/** Switch the Carbon theme (white / g100) and update the header action. */
 function applyTheme(dark: boolean): void {
   document.documentElement.dataset.carbonTheme = dark ? 'g100' : 'white';
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-  themeToggle.toggled = dark;
+  // The action shows what it switches *to*.
+  const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  themeButton.setAttribute('aria-label', label);
+  themeButton.setAttribute('tooltip-text', label);
+  if (themeIcon) themeIcon.icon = dark ? lightIcon : asleepIcon;
 }
+
+const isDark = (): boolean => document.documentElement.dataset.carbonTheme === 'g100';
 
 const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
 applyTheme(
@@ -260,10 +319,10 @@ applyTheme(
     : storedTheme === 'true'
 );
 
-themeToggle.addEventListener('cds-toggle-changed', event => {
-  const { checked } = (event as CustomEvent<{ checked: boolean }>).detail;
-  localStorage.setItem(THEME_STORAGE_KEY, String(checked));
-  applyTheme(checked);
+themeButton.addEventListener('click', () => {
+  const dark = !isDark();
+  localStorage.setItem(THEME_STORAGE_KEY, String(dark));
+  applyTheme(dark);
 });
 
 // ---- Embedding (documentation site iframe) ----------------------------------

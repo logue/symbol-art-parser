@@ -15,135 +15,160 @@
     </script>
   </head>
   <body>
-    <cds-header class="app-header" aria-label="SymbolArt Parser Playground">
-      <cds-header-name prefix="">SymbolArt Parser</cds-header-name>
+    <!-- UI shell header: skip link, product name, navigation links and the theme action. -->
+    <cds-header class="app-header" aria-label="SymbolArt Parser">
+      <cds-skip-to-content href="#main-content"></cds-skip-to-content>
+      <cds-header-name href="./" prefix="">SymbolArt Parser</cds-header-name>
+      <!-- Navigation links belong in the header nav (shown from lg up; also in the footer). -->
+      <cds-header-nav menu-bar-label="SymbolArt Parser">
+        <cds-header-nav-item href="https://logue.dev/symbol-art-parser/"
+          >Documentation</cds-header-nav-item
+        >
+        <cds-header-nav-item href="https://github.com/logue/symbol-art-parser"
+          >GitHub</cds-header-nav-item
+        >
+      </cds-header-nav>
       <div class="cds--header__global">
-        <div class="header-theme-toggle">
-          <cds-toggle
-            id="theme-toggle"
-            label-a="Dark"
-            label-b="Light"
-            label-text="Dark mode"
-            hidelabel
-            size="sm"
-          ></cds-toggle>
-        </div>
         <cds-header-global-action
-          href="https://logue.dev/symbol-art-parser/"
-          tooltip-text="Documentation"
+          id="theme-toggle"
+          aria-label="Switch to dark theme"
+          tooltip-text="Switch to dark theme"
           tooltip-alignment="right"
-          aria-label="Documentation"
         >
-          <svg width="20" height="20" slot="icon" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M19 10h7v2h-7zm0 5h7v2h-7zm0 5h7v2h-7zM6 10h7v2H6zm0 5h7v2H6zm0 5h7v2H6z" />
-            <path
-              d="M28 5H4a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM4 7h11v18H4Zm13 18V7h11v18Z"
-            />
-          </svg>
-        </cds-header-global-action>
-        <cds-header-global-action
-          href="https://github.com/logue/symbol-art-parser"
-          tooltip-text="GitHub"
-          tooltip-alignment="right"
-          aria-label="GitHub"
-        >
-          <svg width="20" height="20" slot="icon" viewBox="0 0 32 32" aria-hidden="true">
-            <path
-              fill-rule="evenodd"
-              d="M16 2a14 14 0 0 0-4.43 27.28c.7.13 1-.3 1-.67v-2.38c-3.89.84-4.71-1.88-4.71-1.88a3.71 3.71 0 0 0-1.62-2.05c-1.27-.86.1-.85.1-.85a2.94 2.94 0 0 1 2.14 1.45 3 3 0 0 0 4.08 1.16 2.93 2.93 0 0 1 .88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4 5.4 0 0 1 1.44-3.76 5 5 0 0 1 .14-3.7s1.17-.38 3.85 1.43a13.3 13.3 0 0 1 7 0c2.67-1.81 3.84-1.43 3.84-1.43a5 5 0 0 1 .14 3.7 5.4 5.4 0 0 1 1.44 3.76c0 5.38-3.27 6.56-6.39 6.91a3.33 3.33 0 0 1 .95 2.59v3.84c0 .46.25.81 1 .67A14 14 0 0 0 16 2Z"
-            />
-          </svg>
+          <cds-icon data-icon="asleep" size="20" slot="icon"></cds-icon>
         </cds-header-global-action>
       </div>
     </cds-header>
 
-    <main class="app-main">
-      <section>
-        <cds-file-uploader
-          label-title="Symbol Art Parser"
-          label-description="Select a *.sar file exported from Phantasy Star Online 2 New Genesis to
-          inspect its properties, layers and the raw JSON produced by the parser."
+    <!-- `cds--content` provides the UI shell content padding; the CSS Grid lays out the page. -->
+    <main id="main-content" class="cds--content app-main">
+      <div class="cds--css-grid">
+        <section
+          class="intro cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-16"
+          aria-labelledby="page-title"
         >
-          <cds-file-uploader-button
-            button-kind="primary"
-            accept=".sar"
-            name=""
-            size="md"
-            id="sarFile"
+          <h1 id="page-title" class="intro__title">Symbol Art Parser</h1>
+          <p class="intro__lead">
+            Inspect the properties, layers and raw JSON of a Symbol Art file exported from Phantasy
+            Star Online 2 New Genesis.
+          </p>
+        </section>
+
+        <section class="cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-8">
+          <!-- The selected file is shown as a `cds-file-uploader-item` (state and errors). -->
+          <cds-file-uploader
+            id="uploader"
+            label-title="Symbol Art file"
+            label-description="Only *.sar files are supported."
           >
-            Select *.sar file
-          </cds-file-uploader-button>
-        </cds-file-uploader>
+            <cds-file-uploader-button id="sarFile" button-kind="primary" accept=".sar" size="md">
+              Select file
+            </cds-file-uploader-button>
+          </cds-file-uploader>
+        </section>
 
-        <cds-callout-notification
-          id="status"
-          kind="info"
+        <section
+          id="results"
+          class="results cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-16"
+          aria-label="Analysis result"
           hidden
-          status-icon-description="notification"
-          title-id=""
         >
-        </cds-callout-notification>
-      </section>
+          <cds-tabs value="properties" type="contained">
+            <cds-tab id="tab-properties" target="panel-properties" value="properties">
+              Properties
+              <cds-icon data-icon="data-vis--2"></cds-icon>
+            </cds-tab>
+            <cds-tab id="tab-layers" target="panel-layers" value="layers">
+              Layers
+              <cds-icon data-icon="layers"></cds-icon>
+            </cds-tab>
+            <cds-tab id="tab-json" target="panel-json" value="json">
+              JSON
+              <cds-icon data-icon="JSON"></cds-icon>
+            </cds-tab>
+          </cds-tabs>
 
-      <section id="result" class="panel" aria-labelledby="result-heading" hidden>
-        <h2 id="result-heading" class="panel__title">Analysis result</h2>
-        <cds-table id="properties" size="sm">
-          <cds-table-header-title slot="title">Properties</cds-table-header-title>
-          <cds-table-head>
-            <cds-table-header-row>
-              <cds-table-header-cell>Property</cds-table-header-cell>
-              <cds-table-header-cell>Value</cds-table-header-cell>
-            </cds-table-header-row>
-          </cds-table-head>
-          <cds-table-body>
-            <cds-table-row>
-              <cds-table-cell>Author ID</cds-table-cell>
-              <cds-table-cell id="authorId"></cds-table-cell>
-            </cds-table-row>
-            <cds-table-row>
-              <cds-table-cell>Name</cds-table-cell>
-              <cds-table-cell id="name"></cds-table-cell>
-            </cds-table-row>
-            <cds-table-row>
-              <cds-table-cell>Size</cds-table-cell>
-              <cds-table-cell id="size"></cds-table-cell>
-            </cds-table-row>
-            <cds-table-row>
-              <cds-table-cell>Sound</cds-table-cell>
-              <cds-table-cell>
-                <span id="soundName"></span>
-                <audio id="sound" controls hidden></audio>
-              </cds-table-cell>
-            </cds-table-row>
-          </cds-table-body>
-        </cds-table>
+          <!-- `cds-tabs` does not set panel semantics: add role and aria-labelledby. -->
+          <div
+            id="panel-properties"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-properties"
+          >
+            <!-- Key-value pairs: structured list, not a data table. -->
+            <cds-structured-list aria-label="Symbol Art properties">
+              <cds-structured-list-head>
+                <cds-structured-list-header-row>
+                  <cds-structured-list-header-cell>Property</cds-structured-list-header-cell>
+                  <cds-structured-list-header-cell>Value</cds-structured-list-header-cell>
+                </cds-structured-list-header-row>
+              </cds-structured-list-head>
+              <cds-structured-list-body>
+                <cds-structured-list-row>
+                  <cds-structured-list-cell>Author ID</cds-structured-list-cell>
+                  <cds-structured-list-cell id="authorId"></cds-structured-list-cell>
+                </cds-structured-list-row>
+                <cds-structured-list-row>
+                  <cds-structured-list-cell>Name</cds-structured-list-cell>
+                  <cds-structured-list-cell id="name"></cds-structured-list-cell>
+                </cds-structured-list-row>
+                <cds-structured-list-row>
+                  <cds-structured-list-cell>Size</cds-structured-list-cell>
+                  <cds-structured-list-cell id="size"></cds-structured-list-cell>
+                </cds-structured-list-row>
+                <cds-structured-list-row>
+                  <cds-structured-list-cell>Layers</cds-structured-list-cell>
+                  <cds-structured-list-cell id="layerTotal"></cds-structured-list-cell>
+                </cds-structured-list-row>
+                <cds-structured-list-row>
+                  <cds-structured-list-cell>Sound</cds-structured-list-cell>
+                  <cds-structured-list-cell>
+                    <span id="soundName"></span>
+                    <audio id="sound" controls hidden></audio>
+                  </cds-structured-list-cell>
+                </cds-structured-list-row>
+              </cds-structured-list-body>
+            </cds-structured-list>
+          </div>
 
-        <cds-table id="layers" size="xl" use-zebra-styles>
-          <cds-table-header-title slot="title">Layers</cds-table-header-title>
-          <cds-table-header-description
-            slot="description"
-            id="layerCount"
-          ></cds-table-header-description>
-          <cds-table-head>
-            <cds-table-header-row>
-              <cds-table-header-cell>Layer</cds-table-header-cell>
-              <cds-table-header-cell>Symbol</cds-table-header-cell>
-              <cds-table-header-cell>Color</cds-table-header-cell>
-              <cds-table-header-cell>Visible</cds-table-header-cell>
-              <cds-table-header-cell>Position</cds-table-header-cell>
-            </cds-table-header-row>
-          </cds-table-head>
-          <cds-table-body></cds-table-body>
-        </cds-table>
-      </section>
+          <div
+            id="panel-layers"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-layers"
+            hidden
+          >
+            <cds-table id="layers" size="xl" use-zebra-styles>
+              <cds-table-header-title slot="title">Layers</cds-table-header-title>
+              <cds-table-header-description
+                slot="description"
+                id="layerCount"
+              ></cds-table-header-description>
+              <cds-table-head>
+                <cds-table-header-row>
+                  <cds-table-header-cell>Layer</cds-table-header-cell>
+                  <cds-table-header-cell>Symbol</cds-table-header-cell>
+                  <cds-table-header-cell>Color</cds-table-header-cell>
+                  <cds-table-header-cell>Visible</cds-table-header-cell>
+                  <cds-table-header-cell>Position</cds-table-header-cell>
+                </cds-table-header-row>
+              </cds-table-head>
+              <cds-table-body></cds-table-body>
+            </cds-table>
+          </div>
 
-      <section id="raw" class="panel" aria-labelledby="raw-heading" hidden>
-        <h2 id="raw-heading" class="panel__title">Raw JSON data</h2>
-        <code-mirror id="output" class="code-block"></code-mirror>
-      </section>
+          <div id="panel-json" class="tab-panel" role="tabpanel" aria-labelledby="tab-json" hidden>
+            <code-mirror id="output" class="code-block" aria-label="Raw JSON"></code-mirror>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="app-footer">
+      <p>
+        <a href="https://logue.dev/symbol-art-parser/">Documentation</a> ·
+        <a href="https://github.com/logue/symbol-art-parser">GitHub</a>
+      </p>
       <p>
         &copy; 2022-2026 by <a href="https://logue.dev/">Logue</a>. Licensed under the
         <a href="https://opensource.org/licenses/mit-license.php">MIT License</a>.
