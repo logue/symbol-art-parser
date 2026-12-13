@@ -120,49 +120,19 @@ cds-callout-notification {
 }
 
 // ---- Tables ---------------------------------------------------------------------
-.table-scroll {
-  overflow-x: auto;
+cds-table + cds-table {
+  display: block;
+  margin-block-start: var(--cds-spacing-07);
 }
 
-.data-table {
-  width: 100%;
-  margin-bottom: var(--cds-spacing-07);
-  border-collapse: collapse;
-  font-size: var(--cds-body-compact-01-font-size);
-
-  caption {
-    padding-bottom: var(--cds-spacing-03);
-    text-align: left;
-    font-size: var(--cds-heading-compact-01-font-size);
-    font-weight: var(--cds-heading-compact-01-font-weight);
-  }
-
-  th,
-  td {
-    padding: var(--cds-spacing-03) var(--cds-spacing-05);
-    border-bottom: 1px solid var(--cds-border-subtle-01);
-    text-align: left;
-    vertical-align: middle;
-  }
-
-  thead th {
-    background: var(--cds-layer-accent-01);
-    font-weight: 600;
-  }
-
-  tbody tr:hover {
-    background: var(--cds-layer-hover-01);
-  }
-
-  &--properties th {
-    width: 12rem;
-    color: var(--cds-text-secondary);
-    font-weight: 400;
-  }
+#properties cds-table-cell:first-child {
+  width: 12rem;
+  color: var(--cds-text-secondary);
 }
 
 .symbol-thumb {
   display: block;
+  margin-block: var(--cds-spacing-02);
   width: 64px;
   height: 64px;
   border: 1px solid var(--cds-border-subtle-01);
@@ -190,12 +160,12 @@ cds-callout-notification {
   font-size: var(--cds-code-01-font-size);
 }
 
+// `<code-mirror>` is inline by default; make it a scrollable block.
 .code-block {
+  display: block;
   max-height: 32rem;
-  margin: 0;
-  padding: var(--cds-spacing-05);
   overflow: auto;
-  background: var(--cds-field-01);
+  border: 1px solid var(--cds-border-subtle-01);
   font-size: var(--cds-code-02-font-size);
 }
 

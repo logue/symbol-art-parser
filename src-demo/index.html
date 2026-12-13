@@ -78,8 +78,7 @@
         <cds-callout-notification
           id="status"
           kind="info"
-          title="Notification title"
-          subtitle="Subtitle text goes here"
+          hidden
           status-icon-description="notification"
           title-id=""
         >
@@ -88,56 +87,59 @@
 
       <section id="result" class="panel" aria-labelledby="result-heading" hidden>
         <h2 id="result-heading" class="panel__title">Analysis result</h2>
-        <table class="data-table data-table--properties">
-          <caption>
-            Properties
-          </caption>
-          <tbody>
-            <tr>
-              <th scope="row">Author ID</th>
-              <td id="authorId"></td>
-            </tr>
-            <tr>
-              <th scope="row">Name</th>
-              <td id="name"></td>
-            </tr>
-            <tr>
-              <th scope="row">Size</th>
-              <td id="size"></td>
-            </tr>
-            <tr>
-              <th scope="row">Sound</th>
-              <td><span id="soundName"></span> <audio id="sound" controls hidden></audio></td>
-            </tr>
-            <tr>
-              <th scope="row">Layer count</th>
-              <td id="layerCount"></td>
-            </tr>
-          </tbody>
-        </table>
+        <cds-table id="properties" size="sm">
+          <cds-table-header-title slot="title">Properties</cds-table-header-title>
+          <cds-table-head>
+            <cds-table-header-row>
+              <cds-table-header-cell>Property</cds-table-header-cell>
+              <cds-table-header-cell>Value</cds-table-header-cell>
+            </cds-table-header-row>
+          </cds-table-head>
+          <cds-table-body>
+            <cds-table-row>
+              <cds-table-cell>Author ID</cds-table-cell>
+              <cds-table-cell id="authorId"></cds-table-cell>
+            </cds-table-row>
+            <cds-table-row>
+              <cds-table-cell>Name</cds-table-cell>
+              <cds-table-cell id="name"></cds-table-cell>
+            </cds-table-row>
+            <cds-table-row>
+              <cds-table-cell>Size</cds-table-cell>
+              <cds-table-cell id="size"></cds-table-cell>
+            </cds-table-row>
+            <cds-table-row>
+              <cds-table-cell>Sound</cds-table-cell>
+              <cds-table-cell>
+                <span id="soundName"></span>
+                <audio id="sound" controls hidden></audio>
+              </cds-table-cell>
+            </cds-table-row>
+          </cds-table-body>
+        </cds-table>
 
-        <div class="table-scroll">
-          <table id="layers" class="data-table data-table--layers">
-            <caption>
-              Layers
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Layer</th>
-                <th scope="col">Symbol</th>
-                <th scope="col">Color</th>
-                <th scope="col">Visible</th>
-                <th scope="col">Position</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
+        <cds-table id="layers" size="xl" use-zebra-styles>
+          <cds-table-header-title slot="title">Layers</cds-table-header-title>
+          <cds-table-header-description
+            slot="description"
+            id="layerCount"
+          ></cds-table-header-description>
+          <cds-table-head>
+            <cds-table-header-row>
+              <cds-table-header-cell>Layer</cds-table-header-cell>
+              <cds-table-header-cell>Symbol</cds-table-header-cell>
+              <cds-table-header-cell>Color</cds-table-header-cell>
+              <cds-table-header-cell>Visible</cds-table-header-cell>
+              <cds-table-header-cell>Position</cds-table-header-cell>
+            </cds-table-header-row>
+          </cds-table-head>
+          <cds-table-body></cds-table-body>
+        </cds-table>
       </section>
 
       <section id="raw" class="panel" aria-labelledby="raw-heading" hidden>
         <h2 id="raw-heading" class="panel__title">Raw JSON data</h2>
-        <pre id="output" class="code-block"></pre>
+        <code-mirror id="output" class="code-block"></code-mirror>
       </section>
     </main>
 

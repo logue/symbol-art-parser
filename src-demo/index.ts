@@ -3,8 +3,13 @@ import '@carbon/web-components/es/components/toggle/index.js';
 import '@carbon/web-components/es/components/file-uploader/index.js';
 import '@carbon/web-components/es/components/notification/index.js';
 import '@carbon/web-components/es/components/data-table/index.js';
+import '@carbon/web-components/es/components/checkbox/index.js';
+import 'vue-codemirror6/wc-auto';
 
 import './index.scss';
+
+import { carbonVariables } from '@c60/codemirror-theme';
+import { json as jsonLanguage } from '@codemirror/lang-json';
 
 import type { Layer } from '@/types/Layer';
 import type { SymbolArtData } from '@/types/SymbolArtData';
@@ -30,40 +35,56 @@ function $(selector: string): HTMLElement {
 
 // ---- File handling ----------------------------------------------------------
 
-$('#sarFile').addEventListener('change', event => {
-  const file = (event.currentTarget as HTMLInputElement).files?.[0];
+$('#sarFile').addEventListener('cds-file-uploader-button-changed', event => {
+  const file = (event as CustomEvent<{ addedFiles: File[] }>).detail.addedFiles.at(0);
   if (file) void loadFile(file);
 });
 
+/** Notification kinds used by the status callout. */
+type StatusKind = 'info' | 'success' | 'error';
+
+/** Show a message in the status callout. */
+function showStatus(kind: StatusKind, title: string, subtitle = ''): void {
+  const status = $('#status') as HTMLElement & { kind: string; title: string; subtitle: string };
+  status.kind = kind;
+  status.title = title;
+  status.subtitle = subtitle;
+  status.hidden = false;
+}
+
 /** Read and parse a *.sar file, then render it. */
 async function loadFile(file: File): Promise<void> {
-  const status = $('#status');
-  status.textContent = `Loading ${file.name}...`;
-  status.classList.remove('status--error');
+  showStatus('info', 'Loading', file.name);
 
   try {
     sar.data = await file.arrayBuffer();
     const json = sar.json;
     render(json);
-    status.textContent = `Loaded ${file.name}.`;
+    showStatus('success', 'Loaded', file.name);
   } catch (error) {
     console.error(error);
     $('#result').hidden = true;
     $('#raw').hidden = true;
-    status.textContent = error instanceof Error ? error.message : String(error);
-    status.classList.add('status--error');
+    showStatus('error', 'Failed to parse', error instanceof Error ? error.message : String(error));
   }
   notifyResize();
 }
 
 // ---- Rendering --------------------------------------------------------------
+// Objects (language, extensions) cannot be passed as attributes: set them as properties.
+const output = $('#output') as HTMLElementTagNameMap['code-mirror'];
+output.basic = true;
+output.readonly = true;
+output.language = jsonLanguage();
+// Follows the `--cds-*` variables, so it switches with the Carbon theme.
+output.extensions = [carbonVariables];
 
 /** Render parsed Symbol Art data. */
 function render(json: SymbolArtData): void {
   $('#authorId').textContent = String(json.authorId);
   $('#name').textContent = json.name;
   $('#size').textContent = `${String(json.size.width)} × ${String(json.size.height)}`;
-  $('#layerCount').textContent = String(json.layers.length);
+  $('#layerCount').textContent = `${String(json.layers.length)} layers`;
 
   const soundName = Object.entries(Sound).find(([, id]) => id === json.sound)?.[0];
   $('#soundName').textContent = soundName ?? `Unknown (${String(json.sound)})`;
@@ -80,23 +101,25 @@ function render(json: SymbolArtData): void {
   for (const [index, layer] of json.layers.entries()) {
     fragment.append(createLayerRow(index, layer));
   }
-  $('#layers > tbody').replaceChildren(fragment);
+  $('#layers > cds-table-body').replaceChildren(fragment);
 
-  $('#output').textContent = JSON.stringify(json, undefined, 2);
+  output.value = JSON.stringify(json, undefined, 2);
   $('#result').hidden = false;
   $('#raw').hidden = false;
 }
 
-/** Create a table row for a layer. */
-function createLayerRow(index: number, layer: Layer): HTMLTableRowElement {
-  const row = document.createElement('tr');
+/** Create a `cds-table-cell` containing the given content. */
+function createCell(...content: (Node | string)[]): HTMLElement {
+  const cell = document.createElement('cds-table-cell');
+  cell.append(...content);
+  return cell;
+}
 
-  const no = document.createElement('th');
-  no.scope = 'row';
-  no.textContent = String(index);
-
+/** Create a `cds-table-row` for a layer. */
+function createLayerRow(index: number, layer: Layer): HTMLElement {
   const symbolId = layer.symbol - 1;
   const rgba = toRgba(layer);
+
   const canvas = document.createElement('canvas');
   canvas.width = SYMBOL_ICON_SIZE;
   canvas.height = SYMBOL_ICON_SIZE;
@@ -109,39 +132,49 @@ function createLayerRow(index: number, layer: Layer): HTMLTableRowElement {
   ).catch((error: unknown) => {
     console.warn(error);
   });
-  const symbolTd = document.createElement('td');
-  symbolTd.append(canvas);
 
   const swatch = document.createElement('span');
   swatch.className = 'color-swatch';
   swatch.style.backgroundColor = rgba;
-  const colorTd = document.createElement('td');
-  colorTd.append(swatch, document.createTextNode(` ${toHexColor(layer)}`));
-  colorTd.title = rgba;
+  const hex = document.createElement('code');
+  hex.textContent = toHexColor(layer);
+  const colorCell = createCell(swatch, ' ', hex);
+  colorCell.title = rgba;
 
-  const visibility = document.createElement('input');
-  visibility.type = 'checkbox';
-  visibility.disabled = true;
+  const visibility = document.createElement('cds-checkbox') as HTMLElement & {
+    checked: boolean;
+    readonly: boolean;
+    hideLabel: boolean;
+    labelText: string;
+  };
   visibility.checked = layer.isVisible;
-  visibility.setAttribute('aria-label', `Layer ${String(index)} visible`);
-  const visibilityTd = document.createElement('td');
-  visibilityTd.append(visibility);
+  visibility.readonly = true;
+  visibility.hideLabel = true;
+  visibility.labelText = `Layer ${String(index)} visible`;
 
-  const positionTd = document.createElement('td');
   const { topLeft, topRight, bottomLeft, bottomRight } = layer.position;
-  positionTd.className = 'position';
-  positionTd.textContent = (
-    [
-      ['TL', topLeft],
-      ['TR', topRight],
-      ['BL', bottomLeft],
-      ['BR', bottomRight]
-    ] as const
-  )
-    .map(([label, { x, y }]) => `${label} (${String(x)}, ${String(y)})`)
-    .join('\n');
+  const position = createCell(
+    (
+      [
+        ['TL', topLeft],
+        ['TR', topRight],
+        ['BL', bottomLeft],
+        ['BR', bottomRight]
+      ] as const
+    )
+      .map(([label, { x, y }]) => `${label} (${String(x)}, ${String(y)})`)
+      .join('\n')
+  );
+  position.className = 'position';
 
-  row.append(no, symbolTd, colorTd, visibilityTd, positionTd);
+  const row = document.createElement('cds-table-row');
+  row.append(
+    createCell(String(index)),
+    createCell(canvas),
+    colorCell,
+    createCell(visibility),
+    position
+  );
   return row;
 }
 
