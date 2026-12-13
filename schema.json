@@ -99,18 +99,7 @@
             "maximum": 64
           }
         },
-        "required": [
-          "symbol",
-          "isVisible",
-          "position",
-          "r",
-          "g",
-          "b",
-          "a",
-          "x",
-          "y",
-          "z"
-        ]
+        "required": ["symbol", "isVisible", "position", "r", "g", "b", "a", "x", "y", "z"]
       }
     }
   },

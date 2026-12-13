@@ -1,10 +1,10 @@
+import AbstractParser from './AbstractParser';
+
+import type Cursor from './Cursor';
 import type { Layer } from '@/types/Layer';
 import type { Position } from '@/types/Position';
 import type { Registry } from '@/types/Registry';
 import type { SymbolArtData } from '@/types/SymbolArtData';
-
-import AbstractParser from './AbstractParser';
-import type Cursor from './Cursor';
 
 type ParsedProps = {
   visibility: boolean;
@@ -33,7 +33,7 @@ type ParsedLayer = {
 export default class SarParser extends AbstractParser {
   private readonly pointSchema = {
     x: 'u8',
-    y: 'u8',
+    y: 'u8'
   };
 
   private readonly layerSchema = {
@@ -41,30 +41,30 @@ export default class SarParser extends AbstractParser {
       topLeft: this.pointSchema,
       bottomLeft: this.pointSchema,
       topRight: this.pointSchema,
-      bottomRight: this.pointSchema,
+      bottomRight: this.pointSchema
     },
     props: (cursor: Cursor, registry: Registry) => {
-      const val1 = this.parseAttribute({
+      const value1 = this.parseAttribute({
         cursor,
         schema: 'u32le',
-        registry,
+        registry
       }) as number;
-      const val2 = this.parseAttribute({
+      const value2 = this.parseAttribute({
         cursor,
         schema: 'u32le',
-        registry,
+        registry
       }) as number;
 
-      const visibility = val1 >> 31 === 0;
-      const id = (val1 >> 21) & 1023;
-      const colorA = (val1 >> 18) & 7;
-      const colorR = (val1 >> 0) & 63;
-      const colorG = (val1 >> 6) & 63;
-      const colorB = (val1 >> 12) & 63;
+      const visibility = value1 >> 31 === 0;
+      const id = (value1 >> 21) & 1023;
+      const colorA = (value1 >> 18) & 7;
+      const colorR = value1 & 63;
+      const colorG = (value1 >> 6) & 63;
+      const colorB = (value1 >> 12) & 63;
 
-      const colorX = (val2 >> 0) & 63;
-      const colorY = (val2 >> 6) & 63;
-      const colorZ = (val2 >> 12) & 63;
+      const colorX = value2 & 63;
+      const colorY = (value2 >> 6) & 63;
+      const colorZ = (value2 >> 12) & 63;
 
       return {
         visibility,
@@ -75,9 +75,9 @@ export default class SarParser extends AbstractParser {
         colorB,
         colorX,
         colorY,
-        colorZ,
+        colorZ
       };
-    },
+    }
   };
 
   /** Sar file Schema. */
@@ -85,35 +85,35 @@ export default class SarParser extends AbstractParser {
     const authorId = this.parseAttribute({
       cursor,
       schema: 'u32le',
-      registry,
+      registry
     }) as number;
     const layerCount = this.parseAttribute({
       cursor,
       schema: 'u8',
-      registry,
+      registry
     }) as number;
     const sizeHeight = this.parseAttribute({
       cursor,
       schema: 'u8',
-      registry,
+      registry
     }) as number;
     const sizeWidth = this.parseAttribute({
       cursor,
       schema: 'u8',
-      registry,
+      registry
     }) as number;
     const soundEffect = this.parseAttribute({
       cursor,
       schema: 'u8',
-      registry,
+      registry
     }) as number;
     const layers: Layer[] = [];
 
-    for (let i = 0; i < layerCount; i++) {
+    for (let index = 0; index < layerCount; index++) {
       const layer = this.parseAttribute({
         cursor,
         schema: this.layerSchema,
-        registry,
+        registry
       }) as unknown as ParsedLayer;
       layers.push({
         symbol: layer.props.id,
@@ -125,23 +125,23 @@ export default class SarParser extends AbstractParser {
         a: layer.props.colorA,
         x: layer.props.colorX,
         y: layer.props.colorY,
-        z: layer.props.colorZ,
+        z: layer.props.colorZ
       });
     }
 
     const name: number[] = [];
     // Read rest of buffer into Symbol Art name
     const startPos = cursor.getPosition();
-    for (let i = 0; i < (cursor.getDataView().byteLength - startPos) / 2; i++) {
+    for (let index = 0; index < (cursor.getDataView().byteLength - startPos) / 2; index++) {
       try {
         const c = this.parseAttribute({
           cursor,
           schema: 'u16le',
-          registry,
+          registry
         }) as number;
         name.push(c);
-      } catch (e) {
-        console.warn('[SymbolArt.SarParser] Unable parse charactor.', e);
+      } catch (error) {
+        console.warn('[SymbolArt.SarParser] Unable parse charactor.', error);
         break;
       }
     }
@@ -154,9 +154,9 @@ export default class SarParser extends AbstractParser {
       sound: soundEffect,
       size: {
         height: sizeHeight,
-        width: sizeWidth,
+        width: sizeWidth
       },
-      layers,
+      layers
     };
   }
 }

@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, test } from 'rstack/test';
 
 import Decompress from '../helpers/Decompress';
 import SarParser from '../helpers/SarParser';
@@ -36,16 +36,16 @@ describe('Integration Tests', () => {
       const view = new DataView(largeBuffer);
 
       // Fill with pattern that should compress well
-      for (let i = 0; i < 1024; i++) {
-        view.setUint8(i, i % 256);
+      for (let index = 0; index < 1024; index++) {
+        view.setUint8(index, index % 256);
       }
 
       const parser = new SarParser();
       const start = performance.now();
 
       // Parse multiple small chunks to test performance
-      for (let i = 0; i < 100; i++) {
-        const chunk = largeBuffer.slice(i, i + 4);
+      for (let index = 0; index < 100; index++) {
+        const chunk = largeBuffer.slice(index, index + 4);
         try {
           parser.parse(chunk, 'u32le');
         } catch {
@@ -64,7 +64,7 @@ describe('Integration Tests', () => {
       const testBuffer = new Uint8Array([1, 2, 3, 4]).buffer;
 
       // Perform multiple operations to test for memory leaks
-      for (let i = 0; i < 1000; i++) {
+      for (let index = 0; index < 1000; index++) {
         try {
           parser.parse(testBuffer, 'u32le');
         } catch {

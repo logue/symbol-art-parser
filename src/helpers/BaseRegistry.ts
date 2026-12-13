@@ -1,5 +1,5 @@
-import type { Registry } from '@/types/Registry';
 import type Cursor from './Cursor';
+import type { Registry } from '@/types/Registry';
 
 export default {
   u8: (cursor: Cursor) => cursor.readUint8(),
@@ -15,5 +15,5 @@ export default {
   f32: (cursor: Cursor) => cursor.readFloat32(false),
   f64: (cursor: Cursor) => cursor.readFloat64(false),
   f32le: (cursor: Cursor) => cursor.readFloat32(true),
-  f64le: (cursor: Cursor) => cursor.readFloat64(true),
+  f64le: (cursor: Cursor) => cursor.readFloat64(true)
 } satisfies Partial<Registry>;

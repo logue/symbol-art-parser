@@ -55,9 +55,9 @@ export default class Cursor {
 
   /** Get unsinged int8 */
   public readUint8(): number {
-    const ret = this.dataView.getUint8(this.pos);
+    const returnValue = this.dataView.getUint8(this.pos);
     this.seek(1);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -65,9 +65,9 @@ export default class Cursor {
    * @param le - litte endian
    */
   public readUint16(le: boolean): number {
-    const ret = this.dataView.getUint16(this.pos, !!le);
+    const returnValue = this.dataView.getUint16(this.pos, le);
     this.seek(2);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -75,18 +75,18 @@ export default class Cursor {
    * @param le - litte endian
    */
   public readUint32(le: boolean): number {
-    const ret = this.dataView.getUint32(this.pos, !!le);
+    const returnValue = this.dataView.getUint32(this.pos, le);
     this.seek(4);
-    return ret;
+    return returnValue;
   }
 
   /**
    * Get int8
    */
   public readInt8(): number {
-    const ret = this.dataView.getInt8(this.pos);
+    const returnValue = this.dataView.getInt8(this.pos);
     this.seek(1);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -94,9 +94,9 @@ export default class Cursor {
    * @param le - litte endian
    */
   public readInt16(le: boolean): number {
-    const ret = this.dataView.getInt16(this.pos, !!le);
+    const returnValue = this.dataView.getInt16(this.pos, le);
     this.seek(2);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -104,9 +104,9 @@ export default class Cursor {
    * @param le - litte endian
    */
   public readInt32(le: boolean): number {
-    const ret = this.dataView.getInt32(this.pos, !!le);
+    const returnValue = this.dataView.getInt32(this.pos, le);
     this.seek(4);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -114,9 +114,9 @@ export default class Cursor {
    * @param le - litte endian
    */
   public readFloat32(le: boolean): number {
-    const ret = this.dataView.getFloat32(this.pos, !!le);
+    const returnValue = this.dataView.getFloat32(this.pos, le);
     this.seek(4);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -124,9 +124,9 @@ export default class Cursor {
    * @param le - litte endian
    */
   public readFloat64(le: boolean): number {
-    const ret = this.dataView.getFloat64(this.pos, !!le);
+    const returnValue = this.dataView.getFloat64(this.pos, le);
     this.seek(8);
-    return ret;
+    return returnValue;
   }
 
   /**
@@ -146,7 +146,7 @@ export default class Cursor {
    */
   public writeUint16(v: number, le: boolean): void {
     this.extendIfNeeded(2);
-    this.dataView.setUint16(this.pos, v, !!le);
+    this.dataView.setUint16(this.pos, v, le);
     this.seek(2);
   }
 
@@ -157,7 +157,7 @@ export default class Cursor {
    */
   public writeUint32(v: number, le: boolean): void {
     this.extendIfNeeded(4);
-    this.dataView.setUint32(this.pos, v, !!le);
+    this.dataView.setUint32(this.pos, v, le);
     this.seek(4);
   }
 
@@ -178,7 +178,7 @@ export default class Cursor {
    */
   public writeInt16(v: number, le: boolean): void {
     this.extendIfNeeded(2);
-    this.dataView.setInt16(this.pos, v, !!le);
+    this.dataView.setInt16(this.pos, v, le);
     this.seek(2);
   }
 
@@ -189,7 +189,7 @@ export default class Cursor {
    */
   public writeInt32(v: number, le: boolean): void {
     this.extendIfNeeded(4);
-    this.dataView.setInt32(this.pos, v, !!le);
+    this.dataView.setInt32(this.pos, v, le);
     this.seek(4);
   }
 
@@ -200,7 +200,7 @@ export default class Cursor {
    */
   public writeFloat32(v: number, le: boolean): void {
     this.extendIfNeeded(4);
-    this.dataView.setFloat32(this.pos, v, !!le);
+    this.dataView.setFloat32(this.pos, v, le);
     this.seek(4);
   }
 
@@ -211,7 +211,7 @@ export default class Cursor {
    */
   public writeFloat64(v: number, le: boolean): void {
     this.extendIfNeeded(8);
-    this.dataView.setFloat64(this.pos, v, !!le);
+    this.dataView.setFloat64(this.pos, v, le);
     this.seek(8);
   }
 
@@ -222,9 +222,9 @@ export default class Cursor {
   public seek(offset: number): void {
     if (this.pos + offset > this.buffer.byteLength || this.pos + offset < 0) {
       throw new Error(
-        `invalid seek to ${
+        `invalid seek to ${String(
           this.pos + offset
-        } (by ${offset}) on buffer of length ${this.buffer.byteLength}`,
+        )} (by ${String(offset)}) on buffer of length ${String(this.buffer.byteLength)}`
       );
     }
     this.pos += offset;
@@ -235,8 +235,8 @@ export default class Cursor {
     if (this.pos + adding > this.buffer.byteLength) {
       const newBuffer = new ArrayBuffer(this.buffer.byteLength * 2);
       const newBufferDataView = new DataView(newBuffer);
-      for (let i = 0; i < this.buffer.byteLength; i++) {
-        newBufferDataView.setUint8(i, this.dataView.getUint8(i));
+      for (let index = 0; index < this.buffer.byteLength; index++) {
+        newBufferDataView.setUint8(index, this.dataView.getUint8(index));
       }
       this.buffer = newBuffer;
       this.dataView = newBufferDataView;

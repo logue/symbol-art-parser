@@ -7,7 +7,7 @@ export default function decompress(buffer: ArrayBufferLike): ArrayBufferLike {
   const readCursor = new Cursor(buffer);
   const writeCursor = new Cursor();
 
-  while (true) {
+  for (;;) {
     const flag = readCursor.readBit();
 
     if (flag !== 0) {
@@ -35,44 +35,41 @@ type CopyInfo = {
 function handleCopyFlag(readCursor: Cursor): CopyInfo {
   const flag = readCursor.readBit();
 
-  if (flag !== 0) {
-    // ロングコピーの場合
-    const offset = readCursor.readUint16(true);
-    if (offset === 0) {
-      return { offset: 0, size: 0, isLongCopy: true };
-    }
-
-    const size = offset & 7;
-    const adjustedOffset = (offset >> 3) | -0x2000;
-    const finalSize = size === 0 ? readCursor.readUint8() + 10 : size + 2;
-
-    return {
-      offset: adjustedOffset,
-      size: finalSize,
-      isLongCopy: true,
-    };
-  } else {
+  if (flag === 0) {
     // ショートコピーの場合 - ビット操作を最適化
     const flags = (readCursor.readBit() << 1) | readCursor.readBit();
     const size = flags + 2;
-    const offset = readCursor.readInt8() | -0x100;
+    const offset = readCursor.readInt8() | -0x1_00;
 
     return {
       offset,
       size,
-      isLongCopy: false,
+      isLongCopy: false
     };
   }
+
+  // ロングコピーの場合
+  const offset = readCursor.readUint16(true);
+  if (offset === 0) {
+    return { offset: 0, size: 0, isLongCopy: true };
+  }
+
+  const size = offset & 7;
+  const adjustedOffset = (offset >> 3) | -0x20_00;
+  const finalSize = size === 0 ? readCursor.readUint8() + 10 : size + 2;
+
+  return {
+    offset: adjustedOffset,
+    size: finalSize,
+    isLongCopy: true
+  };
 }
 
-function performOptimizedCopy(
-  writeCursor: Cursor,
-  { offset, size, isLongCopy }: CopyInfo,
-): void {
+function performOptimizedCopy(writeCursor: Cursor, { offset, size, isLongCopy }: CopyInfo): void {
   // エラーチェックを前に移動
   if (offset > 0) {
     throw new Error(
-      `[SymbolArt.Decompress] offset > 0 (${offset}) (isLongCopy === ${isLongCopy})`,
+      `[SymbolArt.Decompress] offset > 0 (${String(offset)}) (isLongCopy === ${String(isLongCopy)})`
     );
   }
 
@@ -80,8 +77,8 @@ function performOptimizedCopy(
   const sourcePos = currentPos + offset;
   // Cursor API経由で書き込むことで、内部バッファの自動拡張と
   // オーバーラップコピー（LZ展開）を正しく処理する。
-  for (let i = 0; i < size; i++) {
-    const readPos = sourcePos + i;
+  for (let index = 0; index < size; index++) {
+    const readPos = sourcePos + index;
     const value = new Uint8Array(writeCursor.getBuffer())[readPos] ?? 0;
     writeCursor.writeUint8(value);
   }

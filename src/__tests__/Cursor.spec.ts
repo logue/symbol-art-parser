@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, test } from 'rstack/test';
 
 import Cursor from '../helpers/Cursor';
 
@@ -20,7 +20,7 @@ describe('Cursor', () => {
     test('should read bits correctly', () => {
       const buffer = new ArrayBuffer(1);
       const view = new DataView(buffer);
-      view.setUint8(0, 0b10101010); // 170 in decimal
+      view.setUint8(0, 0b1010_1010); // 170 in decimal
 
       const cursor = new Cursor(buffer);
 
@@ -50,20 +50,20 @@ describe('Cursor', () => {
     test('should read uint16 big endian', () => {
       const buffer = new ArrayBuffer(2);
       const view = new DataView(buffer);
-      view.setUint16(0, 0x1234, false);
+      view.setUint16(0, 0x12_34, false);
 
       const cursor = new Cursor(buffer);
-      expect(cursor.readUint16(false)).toBe(0x1234);
+      expect(cursor.readUint16(false)).toBe(0x12_34);
       expect(cursor.getPosition()).toBe(2);
     });
 
     test('should read uint16 little endian', () => {
       const buffer = new ArrayBuffer(2);
       const view = new DataView(buffer);
-      view.setUint16(0, 0x1234, true);
+      view.setUint16(0, 0x12_34, true);
 
       const cursor = new Cursor(buffer);
-      expect(cursor.readUint16(true)).toBe(0x1234);
+      expect(cursor.readUint16(true)).toBe(0x12_34);
       expect(cursor.getPosition()).toBe(2);
     });
 
@@ -100,16 +100,16 @@ describe('Cursor', () => {
 
     test('should write uint16', () => {
       const cursor = new Cursor();
-      cursor.writeUint16(0x1234, false);
+      cursor.writeUint16(0x12_34, false);
       expect(cursor.getPosition()).toBe(2);
 
       const view = new DataView(cursor.getBuffer());
-      expect(view.getUint16(0, false)).toBe(0x1234);
+      expect(view.getUint16(0, false)).toBe(0x12_34);
     });
 
     test('should extend buffer when needed', () => {
       const cursor = new Cursor(new ArrayBuffer(1));
-      cursor.writeUint16(0x1234, false);
+      cursor.writeUint16(0x12_34, false);
       expect(cursor.getBuffer().byteLength).toBeGreaterThan(1);
     });
   });
@@ -123,8 +123,12 @@ describe('Cursor', () => {
 
     test('should throw error on invalid seek', () => {
       const cursor = new Cursor(new ArrayBuffer(10));
-      expect(() => cursor.seek(20)).toThrow();
-      expect(() => cursor.seek(-5)).toThrow();
+      expect(() => {
+        cursor.seek(20);
+      }).toThrow();
+      expect(() => {
+        cursor.seek(-5);
+      }).toThrow();
     });
   });
 
@@ -134,8 +138,8 @@ describe('Cursor', () => {
       const originalSize = cursor.getBuffer().byteLength;
 
       // Write more data than buffer can hold
-      for (let i = 0; i < 10; i++) {
-        cursor.writeUint8(i);
+      for (let index = 0; index < 10; index++) {
+        cursor.writeUint8(index);
       }
 
       expect(cursor.getBuffer().byteLength).toBeGreaterThan(originalSize);

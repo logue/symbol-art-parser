@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from '@rstest/core';
+import { beforeEach, describe, expect, test } from 'rstack/test';
 
 import BaseRegistry from '../helpers/BaseRegistry';
 import Cursor from '../helpers/Cursor';
@@ -14,31 +14,31 @@ describe('BaseRegistry', () => {
     test('should read u8', () => {
       cursor.writeUint8(255);
       cursor.seek(-1); // Reset position
-      expect(BaseRegistry.u8?.(cursor)).toBe(255);
+      expect(BaseRegistry.u8(cursor)).toBe(255);
     });
 
     test('should read u16 big endian', () => {
-      cursor.writeUint16(0x1234, false);
+      cursor.writeUint16(0x12_34, false);
       cursor.seek(-2); // Reset position
-      expect(BaseRegistry.u16?.(cursor)).toBe(0x1234);
+      expect(BaseRegistry.u16(cursor)).toBe(0x12_34);
     });
 
     test('should read u16 little endian', () => {
-      cursor.writeUint16(0x1234, true);
+      cursor.writeUint16(0x12_34, true);
       cursor.seek(-2); // Reset position
-      expect(BaseRegistry.u16le?.(cursor)).toBe(0x1234);
+      expect(BaseRegistry.u16le(cursor)).toBe(0x12_34);
     });
 
     test('should read u32 big endian', () => {
-      cursor.writeUint32(0x12345678, false);
+      cursor.writeUint32(0x12_34_56_78, false);
       cursor.seek(-4); // Reset position
-      expect(BaseRegistry.u32?.(cursor)).toBe(0x12345678);
+      expect(BaseRegistry.u32(cursor)).toBe(0x12_34_56_78);
     });
 
     test('should read u32 little endian', () => {
-      cursor.writeUint32(0x12345678, true);
+      cursor.writeUint32(0x12_34_56_78, true);
       cursor.seek(-4); // Reset position
-      expect(BaseRegistry.u32le?.(cursor)).toBe(0x12345678);
+      expect(BaseRegistry.u32le(cursor)).toBe(0x12_34_56_78);
     });
   });
 
@@ -46,31 +46,31 @@ describe('BaseRegistry', () => {
     test('should read i8', () => {
       cursor.writeInt8(-128);
       cursor.seek(-1); // Reset position
-      expect(BaseRegistry.i8?.(cursor)).toBe(-128);
+      expect(BaseRegistry.i8(cursor)).toBe(-128);
     });
 
     test('should read i16 big endian', () => {
-      cursor.writeInt16(-32768, false);
+      cursor.writeInt16(-32_768, false);
       cursor.seek(-2); // Reset position
-      expect(BaseRegistry.i16?.(cursor)).toBe(-32768);
+      expect(BaseRegistry.i16(cursor)).toBe(-32_768);
     });
 
     test('should read i16 little endian', () => {
-      cursor.writeInt16(-32768, true);
+      cursor.writeInt16(-32_768, true);
       cursor.seek(-2); // Reset position
-      expect(BaseRegistry.i16le?.(cursor)).toBe(-32768);
+      expect(BaseRegistry.i16le(cursor)).toBe(-32_768);
     });
 
     test('should read i32 big endian', () => {
-      cursor.writeInt32(-2147483648, false);
+      cursor.writeInt32(-2_147_483_648, false);
       cursor.seek(-4); // Reset position
-      expect(BaseRegistry.i32?.(cursor)).toBe(-2147483648);
+      expect(BaseRegistry.i32(cursor)).toBe(-2_147_483_648);
     });
 
     test('should read i32 little endian', () => {
-      cursor.writeInt32(-2147483648, true);
+      cursor.writeInt32(-2_147_483_648, true);
       cursor.seek(-4); // Reset position
-      expect(BaseRegistry.i32le?.(cursor)).toBe(-2147483648);
+      expect(BaseRegistry.i32le(cursor)).toBe(-2_147_483_648);
     });
   });
 
@@ -78,25 +78,25 @@ describe('BaseRegistry', () => {
     test('should read f32 big endian', () => {
       cursor.writeFloat32(Math.PI, false);
       cursor.seek(-4); // Reset position
-      expect(BaseRegistry.f32?.(cursor)).toBeCloseTo(Math.PI);
+      expect(BaseRegistry.f32(cursor)).toBeCloseTo(Math.PI);
     });
 
     test('should read f32 little endian', () => {
       cursor.writeFloat32(Math.PI, true);
       cursor.seek(-4); // Reset position
-      expect(BaseRegistry.f32le?.(cursor)).toBeCloseTo(Math.PI);
+      expect(BaseRegistry.f32le(cursor)).toBeCloseTo(Math.PI);
     });
 
     test('should read f64 big endian', () => {
       cursor.writeFloat64(Math.PI, false);
       cursor.seek(-8); // Reset position
-      expect(BaseRegistry.f64?.(cursor)).toBeCloseTo(Math.PI);
+      expect(BaseRegistry.f64(cursor)).toBeCloseTo(Math.PI);
     });
 
     test('should read f64 little endian', () => {
       cursor.writeFloat64(Math.PI, true);
       cursor.seek(-8); // Reset position
-      expect(BaseRegistry.f64le?.(cursor)).toBeCloseTo(Math.PI);
+      expect(BaseRegistry.f64le(cursor)).toBeCloseTo(Math.PI);
     });
   });
 
@@ -104,13 +104,13 @@ describe('BaseRegistry', () => {
     test('should handle zero values', () => {
       cursor.writeUint8(0);
       cursor.seek(-1);
-      expect(BaseRegistry.u8?.(cursor)).toBe(0);
+      expect(BaseRegistry.u8(cursor)).toBe(0);
     });
 
     test('should handle maximum values', () => {
       cursor.writeUint8(255);
       cursor.seek(-1);
-      expect(BaseRegistry.u8?.(cursor)).toBe(255);
+      expect(BaseRegistry.u8(cursor)).toBe(255);
     });
   });
 });

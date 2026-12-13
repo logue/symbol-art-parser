@@ -10,7 +10,7 @@ export const Sound: Record<string, number> = {
   Doubt: 8,
   Whistle: 9,
   Shy: 10,
-  Success: 11,
+  Success: 11
 } as const;
 
 /** Sound Effect Type */

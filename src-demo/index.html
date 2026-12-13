@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Phantasy Star Online 2 Symbol Art (*.sar) parser playground."
+    />
+    <title>SymbolArt Parser Playground</title>
+    <script>
+      // Mark embedded mode before first paint to avoid a header/footer flash.
+      if (window.self !== window.top) document.documentElement.dataset.embedded = '';
+    </script>
+  </head>
+  <body>
+    <cds-header class="app-header" aria-label="SymbolArt Parser Playground">
+      <cds-header-name prefix="">SymbolArt Parser</cds-header-name>
+      <div class="cds--header__global">
+        <div class="header-theme-toggle">
+          <cds-toggle
+            id="theme-toggle"
+            label-a="Dark"
+            label-b="Light"
+            label-text="Dark mode"
+            hidelabel
+            size="sm"
+          ></cds-toggle>
+        </div>
+        <cds-header-global-action
+          href="https://logue.dev/symbol-art-parser/"
+          tooltip-text="Documentation"
+          tooltip-alignment="right"
+          aria-label="Documentation"
+        >
+          <svg width="20" height="20" slot="icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M19 10h7v2h-7zm0 5h7v2h-7zm0 5h7v2h-7zM6 10h7v2H6zm0 5h7v2H6zm0 5h7v2H6z" />
+            <path
+              d="M28 5H4a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM4 7h11v18H4Zm13 18V7h11v18Z"
+            />
+          </svg>
+        </cds-header-global-action>
+        <cds-header-global-action
+          href="https://github.com/logue/symbol-art-parser"
+          tooltip-text="GitHub"
+          tooltip-alignment="right"
+          aria-label="GitHub"
+        >
+          <svg width="20" height="20" slot="icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M16 2a14 14 0 0 0-4.43 27.28c.7.13 1-.3 1-.67v-2.38c-3.89.84-4.71-1.88-4.71-1.88a3.71 3.71 0 0 0-1.62-2.05c-1.27-.86.1-.85.1-.85a2.94 2.94 0 0 1 2.14 1.45 3 3 0 0 0 4.08 1.16 2.93 2.93 0 0 1 .88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4 5.4 0 0 1 1.44-3.76 5 5 0 0 1 .14-3.7s1.17-.38 3.85 1.43a13.3 13.3 0 0 1 7 0c2.67-1.81 3.84-1.43 3.84-1.43a5 5 0 0 1 .14 3.7 5.4 5.4 0 0 1 1.44 3.76c0 5.38-3.27 6.56-6.39 6.91a3.33 3.33 0 0 1 .95 2.59v3.84c0 .46.25.81 1 .67A14 14 0 0 0 16 2Z"
+            />
+          </svg>
+        </cds-header-global-action>
+      </div>
+    </cds-header>
+
+    <main class="app-main">
+      <section>
+        <cds-file-uploader
+          label-title="Symbol Art Parser"
+          label-description="Select a *.sar file exported from Phantasy Star Online 2 New Genesis to
+          inspect its properties, layers and the raw JSON produced by the parser."
+        >
+          <cds-file-uploader-button
+            button-kind="primary"
+            accept=".sar"
+            name=""
+            size="md"
+            id="sarFile"
+          >
+            Select *.sar file
+          </cds-file-uploader-button>
+        </cds-file-uploader>
+
+        <cds-callout-notification
+          id="status"
+          kind="info"
+          title="Notification title"
+          subtitle="Subtitle text goes here"
+          status-icon-description="notification"
+          title-id=""
+        >
+        </cds-callout-notification>
+      </section>
+
+      <section id="result" class="panel" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" class="panel__title">Analysis result</h2>
+        <table class="data-table data-table--properties">
+          <caption>
+            Properties
+          </caption>
+          <tbody>
+            <tr>
+              <th scope="row">Author ID</th>
+              <td id="authorId"></td>
+            </tr>
+            <tr>
+              <th scope="row">Name</th>
+              <td id="name"></td>
+            </tr>
+            <tr>
+              <th scope="row">Size</th>
+              <td id="size"></td>
+            </tr>
+            <tr>
+              <th scope="row">Sound</th>
+              <td><span id="soundName"></span> <audio id="sound" controls hidden></audio></td>
+            </tr>
+            <tr>
+              <th scope="row">Layer count</th>
+              <td id="layerCount"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="table-scroll">
+          <table id="layers" class="data-table data-table--layers">
+            <caption>
+              Layers
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Layer</th>
+                <th scope="col">Symbol</th>
+                <th scope="col">Color</th>
+                <th scope="col">Visible</th>
+                <th scope="col">Position</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="raw" class="panel" aria-labelledby="raw-heading" hidden>
+        <h2 id="raw-heading" class="panel__title">Raw JSON data</h2>
+        <pre id="output" class="code-block"></pre>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        &copy; 2022-2026 by <a href="https://logue.dev/">Logue</a>. Licensed under the
+        <a href="https://opensource.org/licenses/mit-license.php">MIT License</a>.
+      </p>
+      <p>
+        All rights to the copyrighted works used in
+        <a href="https://ngs.pso2.com/">"PSO2: NGS"</a> are owned by
+        <a href="https://sega.com/">SEGA Corporation</a> or its licensors.
+      </p>
+    </footer>
+  </body>
+</html>

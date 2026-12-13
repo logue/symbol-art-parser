@@ -27,7 +27,7 @@ pnpm add symbol-art-parser
 ## Usage
 
 ```ts
-import SymbolArt from "symbol-art-parser";
+import SymbolArt from 'symbol-art-parser';
 
 const sar = new SymbolArt();
 
@@ -35,7 +35,7 @@ const reader = new FileReader();
 reader.onload = () => {
   sar.data = reader.result as ArrayBuffer;
 };
-reader.readAsArrayBuffer("[*.sar file]");
+reader.readAsArrayBuffer('[*.sar file]');
 
 const json = sar.json;
 sar.json = json;

@@ -1,0 +1,261 @@
+@use '@carbon/styles' with (
+  $use-per-family-plex: true,
+  $use-akamai-cdn: true,
+  $font-families: (
+    sans: (
+      'IBM Plex Sans',
+      'IBM Plex Sans JP',
+      sans-serif
+    ),
+    mono: (
+      'IBM Plex Mono',
+      monospace
+    )
+  )
+);
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/type';
+@use '@carbon/styles/scss/theme' as carbon-theme;
+@use '@carbon/styles/scss/themes' as carbon-themes;
+
+// Include type reset
+@include type.reset();
+// Include default type styles, targets h1, h2, h3, etc
+@include type.default-type();
+// Include utility classes for type-related properties
+@include type.type-classes();
+
+:root {
+  @include carbon-theme.theme(carbon-themes.$white);
+}
+
+:root[data-carbon-theme='g100'] {
+  @include carbon-theme.theme(carbon-themes.$g100);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--cds-font-family-sans);
+  font-size: var(--cds-body-01-font-size);
+  line-height: var(--cds-body-01-line-height);
+}
+
+.app-header {
+  flex: 0;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+  background-color: var(--cds-layer-01);
+
+  .cds--row {
+    align-items: center;
+  }
+}
+
+.app-header__content {
+  padding-block: $spacing-05;
+
+  p {
+    @include type.type-style('body-01');
+  }
+}
+
+.app-header__title {
+  @include type.type-style('heading-03');
+}
+
+.app-header__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-block: $spacing-05;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  box-sizing: border-box;
+  // `cds-header` is fixed-positioned (48px high).
+  padding: calc(var(--cds-spacing-09) + var(--cds-spacing-07)) var(--cds-spacing-05)
+    var(--cds-spacing-07);
+}
+
+.app-grid {
+  row-gap: var(--cds-spacing-05);
+}
+
+.app-section + .app-section {
+  margin-block-start: var(--cds-spacing-07);
+}
+
+cds-callout-notification {
+  &:empty {
+    display: none;
+  }
+
+  &--error {
+    color: var(--cds-text-error);
+  }
+}
+
+// ---- Panels -------------------------------------------------------------------
+.panel {
+  margin-bottom: var(--cds-spacing-07);
+  padding: var(--cds-spacing-05);
+  border: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-01);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &__title {
+    margin: 0 0 var(--cds-spacing-05);
+    font-size: var(--cds-heading-03-font-size);
+    font-weight: var(--cds-heading-03-font-weight);
+    line-height: var(--cds-heading-03-line-height);
+  }
+}
+
+// ---- Tables ---------------------------------------------------------------------
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  margin-bottom: var(--cds-spacing-07);
+  border-collapse: collapse;
+  font-size: var(--cds-body-compact-01-font-size);
+
+  caption {
+    padding-bottom: var(--cds-spacing-03);
+    text-align: left;
+    font-size: var(--cds-heading-compact-01-font-size);
+    font-weight: var(--cds-heading-compact-01-font-weight);
+  }
+
+  th,
+  td {
+    padding: var(--cds-spacing-03) var(--cds-spacing-05);
+    border-bottom: 1px solid var(--cds-border-subtle-01);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: var(--cds-layer-accent-01);
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: var(--cds-layer-hover-01);
+  }
+
+  &--properties th {
+    width: 12rem;
+    color: var(--cds-text-secondary);
+    font-weight: 400;
+  }
+}
+
+.symbol-thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--cds-border-subtle-01);
+  // Checkerboard so that transparent symbols remain visible.
+  background: repeating-conic-gradient(var(--cds-layer-02) 0% 25%, var(--cds-layer-01) 0% 50%) 50% /
+    16px 16px;
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--cds-border-strong-01);
+  vertical-align: middle;
+}
+
+.position,
+.code-block,
+.color-swatch + * {
+  font-family: var(--cds-code-01-font-family, 'IBM Plex Mono', monospace);
+}
+
+.position {
+  white-space: pre;
+  font-size: var(--cds-code-01-font-size);
+}
+
+.code-block {
+  max-height: 32rem;
+  margin: 0;
+  padding: var(--cds-spacing-05);
+  overflow: auto;
+  background: var(--cds-field-01);
+  font-size: var(--cds-code-02-font-size);
+}
+
+// ---- Footer -----------------------------------------------------------------
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cds-spacing-05);
+  min-height: var(--cds-spacing-09);
+  padding: var(--cds-spacing-04) var(--cds-spacing-05);
+  background-color: var(--cds-layer-01);
+  border-top: 1px solid var(--cds-border-subtle-01);
+  color: var(--cds-text-secondary);
+  font-size: var(--cds-label-01-font-size);
+  font-weight: var(--cds-label-01-font-weight);
+  line-height: var(--cds-label-01-line-height);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+
+  p {
+    margin: 0;
+  }
+}
+
+// ---- Header -----------------------------------------------------------------
+// Light-DOM wrapper for the header's global actions.
+.cds--header__global {
+  display: flex;
+  flex: 1 1 0%;
+  justify-content: flex-end;
+  block-size: 100%;
+}
+
+cds-header-global-action svg {
+  fill: var(--cds-icon-primary);
+}
+
+.header-theme-toggle {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--cds-spacing-05);
+}
+
+// ---- Embedded (iframe in the documentation site) ----------------------------
+:root[data-embedded] {
+  body {
+    min-height: 0;
+  }
+
+  .app-header,
+  .app-footer,
+  .intro,
+  .header-theme-toggle {
+    display: none;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+}

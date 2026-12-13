@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from '@rstest/core';
+import { beforeEach, describe, expect, test } from 'rstack/test';
 
 import AbstractParser from '../helpers/AbstractParser';
 
@@ -24,13 +24,13 @@ describe('AbstractParser', () => {
     test('should parse u16', () => {
       const buffer = new Uint8Array([0x12, 0x34]).buffer;
       const result = parser.parse(buffer, 'u16');
-      expect(result).toBe(0x1234);
+      expect(result).toBe(0x12_34);
     });
 
     test('should parse u32', () => {
       const buffer = new Uint8Array([0x12, 0x34, 0x56, 0x78]).buffer;
       const result = parser.parse(buffer, 'u32');
-      expect(result).toBe(0x12345678);
+      expect(result).toBe(0x12_34_56_78);
     });
 
     test('should parse signed integers', () => {
@@ -42,7 +42,7 @@ describe('AbstractParser', () => {
     test('should parse little endian', () => {
       const buffer = new Uint8Array([0x34, 0x12]).buffer;
       const result = parser.parse(buffer, 'u16le');
-      expect(result).toBe(0x1234);
+      expect(result).toBe(0x12_34);
     });
 
     test('should parse floating point', () => {
@@ -82,9 +82,7 @@ describe('AbstractParser', () => {
 
     test('should throw on unknown schema reference', () => {
       const buffer = new Uint8Array([1]).buffer;
-      expect(() => parser.parse(buffer, 'unknown' as never)).toThrow(
-        /unknown schema/i,
-      );
+      expect(() => parser.parse(buffer, 'unknown' as never)).toThrow(/unknown schema/i);
     });
   });
 });

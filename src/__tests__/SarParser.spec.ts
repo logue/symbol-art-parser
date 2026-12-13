@@ -1,7 +1,8 @@
-import { describe, expect, test } from '@rstest/core';
+import { describe, expect, test } from 'rstack/test';
 
 import Cursor from '../helpers/Cursor';
 import SarParser from '../helpers/SarParser';
+
 import type { Registry } from '../types/Registry';
 import type { Schema } from '../types/Schema';
 
@@ -17,11 +18,11 @@ function doTest(
   schema: Schema | Record<string, Schema | Record<string, unknown>>,
   array: number[],
   expected: number | Record<string, unknown>,
-  registries: Partial<Registry>[] = [],
+  registries: Partial<Registry>[] = []
 ): void {
-  test(`schema ${schema} parses buffer to ${expected}`, () => {
-    const buf = Uint8Array.from(array);
-    const parsed = parser.parse(buf.buffer, schema, registries);
+  test(`schema ${JSON.stringify(schema)} parses buffer to ${JSON.stringify(expected)}`, () => {
+    const buffer = Uint8Array.from(array);
+    const parsed = parser.parse(buffer.buffer, schema, registries);
     if (typeof expected === 'number') {
       expect(parsed).toBeCloseTo(expected);
     } else {
@@ -45,7 +46,7 @@ describe('struct parser', () => {
 
     doTest('f32', [64, 131, 51, 51], 4.1);
     doTest('f32le', [51, 51, 131, 64], 4.1);
-    doTest('f64', [102, 102, 102, 102, 102, 102, 16, 64].reverse(), 4.1);
+    doTest('f64', [102, 102, 102, 102, 102, 102, 16, 64].toReversed(), 4.1);
     doTest('f64le', [102, 102, 102, 102, 102, 102, 16, 64], 4.1);
   });
 
@@ -54,11 +55,11 @@ describe('struct parser', () => {
     doTest({ val: 'u8' }, [4], { val: 4 });
     doTest({ val: { val2: 'u8' } }, [4], { val: { val2: 4 } });
     doTest({ val: { val2: { val3: 'u8' } } }, [4], {
-      val: { val2: { val3: 4 } },
+      val: { val2: { val3: 4 } }
     });
     doTest({ val: { val2: 'i8' }, val2: 'i8' }, [4, 255], {
       val: { val2: 4 },
-      val2: -1,
+      val2: -1
     });
   });
 
@@ -75,13 +76,13 @@ describe('struct parser', () => {
 
   describe('error handling', () => {
     test('should handle invalid buffer', () => {
-      const buf = new ArrayBuffer(0);
-      expect(() => parser.parse(buf, 'u8', [])).toThrow();
+      const buffer = new ArrayBuffer(0);
+      expect(() => parser.parse(buffer, 'u8', [])).toThrow();
     });
 
     test('should handle buffer underrun', () => {
-      const buf = Uint8Array.from([1]).buffer;
-      expect(() => parser.parse(buf, 'u32', [])).toThrow();
+      const buffer = Uint8Array.from([1]).buffer;
+      expect(() => parser.parse(buffer, 'u32', [])).toThrow();
     });
   });
 

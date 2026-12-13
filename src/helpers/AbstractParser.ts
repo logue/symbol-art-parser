@@ -1,7 +1,8 @@
-import type { ParsedValue, SchemaNode } from '@/types/Parser';
-import type { Registry } from '@/types/Registry';
 import BaseRegistry from './BaseRegistry';
 import Cursor from './Cursor';
+
+import type { ParsedValue, SchemaNode } from '@/types/Parser';
+import type { Registry } from '@/types/Registry';
 
 /**
  * Abstract Parser.
@@ -22,13 +23,13 @@ export default abstract class AbstractParser {
   parse(
     buffer: ArrayBuffer,
     schema: SchemaNode,
-    registries: Partial<Registry>[] = [],
+    registries: Partial<Registry>[] = []
   ): ParsedValue {
     const cursor = new Cursor(buffer);
 
     const registry = [BaseRegistry, ...registries].reduce<Registry>(
       (accumulator, value) => Object.assign(accumulator, value),
-      {} as Registry,
+      {} as Registry
     );
 
     return this.parseAttribute({ cursor, schema, registry });
@@ -41,7 +42,7 @@ export default abstract class AbstractParser {
   public parseAttribute({
     cursor,
     schema,
-    registry,
+    registry
   }: {
     cursor: Cursor;
     schema: SchemaNode;
@@ -49,9 +50,7 @@ export default abstract class AbstractParser {
   }): ParsedValue {
     switch (typeof schema) {
       case 'string': {
-        const registryValue =
-          registry[schema as keyof Registry] ??
-          BaseRegistry[schema as keyof Registry];
+        const registryValue = registry[schema] ?? BaseRegistry[schema];
 
         if (typeof registryValue !== 'function') {
           throw new TypeError(`[SymbolArtParser] Unknown schema: ${schema}`);
@@ -60,33 +59,32 @@ export default abstract class AbstractParser {
         return this.parseAttribute({
           cursor,
           schema: registryValue,
-          registry,
-        }) as ParsedValue;
+          registry
+        });
       }
       case 'function': {
-        return schema(cursor, registry) as ParsedValue;
+        return schema(cursor, registry);
       }
       case 'object': {
-        if (schema === null) {
+        // `typeof null === 'object'`: guard against untyped (JavaScript) callers.
+        if ((schema as SchemaNode | null) === null) {
           throw new TypeError('[SymbolArtParser] Invalid schema: null');
         }
 
         const parsedObject: Record<string, ParsedValue> = {};
         const schemaObject = schema as Record<string, SchemaNode>;
 
-        Object.entries(schemaObject).forEach(([key, value]) => {
+        for (const [key, value] of Object.entries(schemaObject)) {
           parsedObject[key] = this.parseAttribute({
             cursor,
             schema: value,
-            registry,
+            registry
           });
-        });
+        }
         return parsedObject;
       }
       default: {
-        throw new TypeError(
-          `[SymbolArtParser] Unsupported schema type: ${typeof schema}`,
-        );
+        throw new TypeError(`[SymbolArtParser] Unsupported schema type: ${typeof schema}`);
       }
     }
   }
