@@ -147,7 +147,9 @@ define.lib({
           js: '[name].umd.js'
         },
         minify: true,
-        sourceMap: false
+        sourceMap: false,
+        // The UMD build is for <script> tags in browsers; `node` would use `global` as the root.
+        target: 'web'
       },
       syntax: 'es2020',
       umdName
