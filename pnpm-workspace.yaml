@@ -38,11 +38,6 @@ overrides:
 #  enabled: true
 
 # Agent skills
-skills:
-  dirs:
-    - .agents
-    - .claude
-
 permissions:
   '@rspress/core':
     skills:
