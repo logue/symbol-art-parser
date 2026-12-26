@@ -3,17 +3,36 @@ title: クイックスタート
 description: symbol-art-parserをインストールし、*.sarファイルとJSONを相互に変換する方法と対応環境を説明します。
 ---
 
-# クイックスタート {#getting-started}
+import { CdnTabs, PackageManagerTabs, Prompt } from '@rspress/core/theme';
 
-## インストール {#installation}
+# クイックスタート \{#getting-started}
+
+## インストール \{#installation}
 
 パッケージマネージャーでパッケージをインストールします。
 
-```bash
-pnpm add symbol-art-parser
-```
+<PackageManagerTabs command="install symbol-art-parser" />
 
-## 基本的な使い方 {#basic-usage}
+コーディングエージェントにセットアップを任せることもできます。
+
+<Prompt
+  eyebrow="AIエージェント向け"
+  title="symbol-art-parserをセットアップする"
+  description="このプロンプトをコーディングエージェントに渡すと、インストールと初期設定を任せられます。"
+  prompt={[
+    'このプロジェクトにsymbol-art-parser（PSO2: NGSのシンボルアートファイル*.sarを解析・書き出しするライブラリ）をセットアップしてください。',
+    '',
+    '1. https://logue.dev/symbol-art-parser/llms.txt を読み、必要なページを参照する。',
+    '2. プロジェクトがNode.js 22以降またはモダンブラウザーを対象にしていることを確認し、ロックファイルからパッケージマネージャーを判別する。',
+    '3. そのパッケージマネージャーでsymbol-art-parserをインストールする。',
+    "4. 'symbol-art-parser'から{ SymbolArt }をimportする。default exportは後方互換のためだけに残されているので使わない。",
+    '5. *.sarファイルの読み込みと書き出しのどちらが必要か（または両方か）不明なら質問する。',
+    '6. 読み込みでは、*.sarファイルのArrayBufferをSymbolArtインスタンスのdataに代入し、jsonから結果を取得する。書き出しでは、jsonに代入し、dataからArrayBufferを取得する。',
+    '7. プロジェクトの型チェックとビルドを実行し、自分の変更で生じたエラーを修正する。'
+  ].join('\n')}
+/>
+
+## 基本的な使い方 \{#basic-usage}
 
 `SymbolArt`のインスタンスを作成し、`data`に`*.sar`ファイルの内容を渡して、`json`から結果を読み取ります。
 
@@ -38,18 +57,21 @@ const data: ArrayBufferLike = sar.data;
 後方互換のため、default export（`import SymbolArt from 'symbol-art-parser'`）も引き続き利用できます。新しいコードでは名前付きエクスポートを使用してください。
 :::
 
-## scriptタグで使う {#using-a-script-tag}
+## scriptタグで使う \{#using-a-script-tag}
 
 バンドラーを使わないページでは、CDNからUMDビルドを読み込みます。ライブラリはグローバル変数`SymbolArt`として公開され、クラスは`SymbolArt.SymbolArt`で参照できます。
 
+<CdnTabs package="symbol-art-parser" files={['dist/index.umd.js']} />
+
+続いて、インスタンスを作成します。
+
 ```html
-<script src="https://cdn.jsdelivr.net/npm/symbol-art-parser/dist/index.umd.js"></script>
 <script>
   const sar = new SymbolArt.SymbolArt();
 </script>
 ```
 
-## 対応環境 {#supported-environments}
+## 対応環境 \{#supported-environments}
 
 | 環境           | 対応                                                                                                   |
 | -------------- | ------------------------------------------------------------------------------------------------------ |
@@ -58,7 +80,7 @@ const data: ArrayBufferLike = sar.data;
 | バンドラー     | ES Modulesと`package.json#exports`に対応したバンドラー。                                               |
 | `<script>`タグ | UMDビルド（`dist/index.umd.js`）のみ。                                                                 |
 
-## 次のステップ {#next-steps}
+## 次のステップ \{#next-steps}
 
 - [ファイルの読み込み](../usage/reading-files.md)：ブラウザーやNode.jsで`*.sar`ファイルを読み込みます。
 - [ファイルの書き出し](../usage/writing-files.md)：JSONを編集し、`*.sar`ファイルとして保存します。
