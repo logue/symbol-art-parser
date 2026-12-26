@@ -22,5 +22,5 @@ This library only parses and serializes `*.sar` files. It does not render Symbol
 
 ## Next steps
 
-- [Getting Started](./getting-started.md): Install the package and convert your first file.
+- [Getting Started](./getting-started.mdx): Install the package and convert your first file.
 - [API Reference](../../api/index.md): Every exported class, constant and type.

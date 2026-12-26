@@ -3,15 +3,34 @@ title: Getting Started
 description: Install symbol-art-parser, convert a *.sar file to JSON and back, and check the supported environments.
 ---
 
+import { CdnTabs, PackageManagerTabs, Prompt } from '@rspress/core/theme';
+
 # Getting Started
 
 ## Installation
 
 Install the package with your package manager:
 
-```bash
-pnpm add symbol-art-parser
-```
+<PackageManagerTabs command="install symbol-art-parser" />
+
+Or let your coding agent do the setup:
+
+<Prompt
+  eyebrow="For your Agent"
+  title="Set up symbol-art-parser"
+  description="Copy this prompt into your coding agent to install and set up the library."
+  prompt={[
+    'Set up symbol-art-parser (a parser and serializer for PSO2: NGS Symbol Art *.sar files) in this project.',
+    '',
+    '1. Read https://logue.dev/symbol-art-parser/llms.txt and open the pages you need.',
+    '2. Confirm that the project uses Node.js 22 or later, or targets modern browsers, and detect its package manager from the lockfile.',
+    '3. Install symbol-art-parser with that package manager.',
+    "4. Import { SymbolArt } from 'symbol-art-parser'. Do not use the default export, which is kept only for backward compatibility.",
+    '5. Ask me whether I need to read *.sar files, write them, or both, if it is unclear.',
+    '6. To read, assign the ArrayBuffer of a *.sar file to the data property of a SymbolArt instance and get the result from json. To write, assign to json and get the ArrayBuffer from data.',
+    "7. Run the project's type check and build, and fix any errors you introduced."
+  ].join('\n')}
+/>
 
 ## Basic usage
 
@@ -42,8 +61,11 @@ The default export (`import SymbolArt from 'symbol-art-parser'`) is kept for bac
 
 For pages without a bundler, load the UMD build from a CDN. The library is exposed as the global `SymbolArt`, and the class is available as `SymbolArt.SymbolArt`:
 
+<CdnTabs package="symbol-art-parser" files={['dist/index.umd.js']} />
+
+Then create an instance:
+
 ```html
-<script src="https://cdn.jsdelivr.net/npm/symbol-art-parser/dist/index.umd.js"></script>
 <script>
   const sar = new SymbolArt.SymbolArt();
 </script>
