@@ -31,7 +31,7 @@ allowBuilds:
   '@parcel/watcher': false
 
 overrides:
-  minimatch: '>=11.0.10'
+  parse5: '>=8.1.1'
 
 # If you use rust, comment out bellow:
 # cargo:
