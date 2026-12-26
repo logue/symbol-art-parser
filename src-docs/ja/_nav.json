@@ -13,9 +13,5 @@
     "text": "Playground",
     "link": "/playground",
     "activeMatch": "/playground"
-  },
-  {
-    "text": "npm",
-    "link": "https://www.npmjs.com/package/symbol-art-parser"
   }
 ]
