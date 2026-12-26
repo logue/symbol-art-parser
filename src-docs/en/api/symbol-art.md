@@ -58,7 +58,7 @@ sar.json = json;
 
 - **Type:** `string`
 
-The version of the library, for example `0.7.0`.
+The version of the library, for example `0.7.1`.
 
 ### build
 
