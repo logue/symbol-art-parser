@@ -198,8 +198,8 @@ snapshots:
 					"version": "0.2.0",
 				},
 				"@c60/rspress": {
-					"specifier": "^0.3.0",
-					"version": "0.3.0",
+					"specifier": "^0.4.0",
+					"version": "0.4.0",
 				},
 				"@carbon/icons": {
 					"specifier": "^11.94.0",
@@ -270,8 +270,8 @@ snapshots:
 					"version": "9.1.0",
 				},
 				"prettier-plugin-yaml": {
-					"specifier": "^1.4.3",
-					"version": "1.4.3",
+					"specifier": "^1.5.0",
+					"version": "1.5.0",
 				},
 				"react": {
 					"specifier": "^19.3.1",
@@ -282,8 +282,8 @@ snapshots:
 					"version": "19.3.1",
 				},
 				"rimraf": {
-					"specifier": "^6.1.6",
-					"version": "6.1.6",
+					"specifier": "^6.1.7",
+					"version": "6.1.7",
 				},
 				"rstack": {
 					"specifier": "^0.10.3",
@@ -373,8 +373,8 @@ snapshots:
 			},
 		},
 
-		"@c60/rspress@0.3.0": {
-			"integrity": "sha512-3RJidXdZDd2A4vY2WHTVUzZ/FGcdXM4ubRQTdVGMIUscfhv0x7AQYxWV+m10JMlPwW0EQxg8Ypb7vnC2bcdSCQ==",
+		"@c60/rspress@0.4.0": {
+			"integrity": "sha512-5rAmjk2a5UrwlxlGZZTqWzK7jtJC8CM0tp62nM4iM8v1Fx7bY4h2hvzA/P68X0+dVZ2/eKiD99vy6ukcmsdqXQ==",
 			"engines": {"node": ">=22", "pnpm": ">=12.19"},
 			"peerDependencies": {
 				"@rspress/core": {
@@ -860,6 +860,10 @@ snapshots:
 
 		"@isaacs/nonrecursive-glob-match@1.1.13": {
 			"integrity": "sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==",
+		},
+
+		"@isaacs/nonrecursive-glob-match@1.1.14": {
+			"integrity": "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==",
 		},
 
 		"@jridgewell/sourcemap-codec@1.6.0": {
@@ -3617,12 +3621,12 @@ snapshots:
 			},
 		},
 
-		"glob@15.0.15": {
-			"integrity": "sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==",
+		"glob@15.0.20": {
+			"integrity": "sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==",
 			"engines": {"node": "20 || >=22"},
 			"dependencies": {
-				"minimatch": "11.0.27",
-				"path-scurry": "4.1.6",
+				"minimatch": "11.0.31",
+				"path-scurry": "4.1.8",
 			},
 		},
 
@@ -4822,6 +4826,15 @@ snapshots:
 			},
 		},
 
+		"minimatch@11.0.31": {
+			"integrity": "sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==",
+			"engines": {"node": "20 || >=22"},
+			"dependencies": {
+				"@isaacs/nonrecursive-glob-match": "1.1.14",
+				"brace-expansion": "5.1.6",
+			},
+		},
+
 		"mrmime@2.0.1": {
 			"integrity": "sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==",
 			"engines": {"node": ">=10"},
@@ -4967,8 +4980,8 @@ snapshots:
 			"engines": {"node": ">=8"},
 		},
 
-		"path-scurry@4.1.6": {
-			"integrity": "sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==",
+		"path-scurry@4.1.8": {
+			"integrity": "sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==",
 			"engines": {"node": "20 || >=22"},
 		},
 
@@ -5013,12 +5026,12 @@ snapshots:
 			"engines": {"node": ">= 0.8.0"},
 		},
 
-		"prettier-plugin-yaml@1.4.3": {
-			"integrity": "sha512-1aIEkZXSwBgV/h4ykhgA8jJSxc4+nDVVvyhlZIHtUAGprCtJwoIX/C1WFXRY6U9J3BbDwR4hg6QOnFmhIyDWVA==",
+		"prettier-plugin-yaml@1.5.0": {
+			"integrity": "sha512-VRICrU4BhcDjrtwxIEziN3Xe5JdxJX8+IbPMO5cMbBzvL+xGetNdZvAQMjJ9ovxnV/8GXQ+n4LBm6nm6pIOPfw==",
 			"engines": {"node": ">=20"},
 			"peerDependencies": {
 				"prettier": {
-					"specifier": "^3.8.0",
+					"specifier": "^3.10.0",
 					"version": "3.10.3",
 				},
 			},
@@ -5418,12 +5431,12 @@ snapshots:
 			},
 		},
 
-		"rimraf@6.1.6": {
-			"integrity": "sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==",
+		"rimraf@6.1.7": {
+			"integrity": "sha512-8teZyUZp1sTo/leSqn0t5ok9SxRS7Lxrdsu5J0fwu5jw4kOyzYV1LOAkO+CqmEuwvVxJPBwYsq2FCM3SiehO3w==",
 			"engines": {"node": "20 || >=22"},
 			"hasBin": true,
 			"dependencies": {
-				"glob": "15.0.15",
+				"glob": "15.0.20",
 				"package-json-from-dist": "1.0.1",
 			},
 		},
